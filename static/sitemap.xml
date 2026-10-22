@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <!-- 1. Page principale SaaS & Présentation BayBay Gestion Locative -->
+  <url>
+    <loc>https://baybay.mb-site.com/</loc>
+    <lastmod>2026-10-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://baybay.mb-site.com/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://baybay.mb-site.com/" />
+    <image:image>
+      <image:loc>https://baybay.mb-site.com/static/images/mockup-pc.png</image:loc>
+      <image:title>BayBay (Bay Bay) — Logiciel de Gestion Locative Immobilière SaaS Cloud &amp; Application Bureau Windows</image:title>
+      <image:caption>Interface du logiciel BayBay : gestion locative immobilière complète, quittances de loyer conformes Loi ALUR, appels de loyer automatiques SMTP, gestion SCI et biens immobiliers, états des lieux et déclaration fiscale 2044 / 2072.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://baybay.mb-site.com/static/images/door_logo.png</image:loc>
+      <image:title>Logo BayBay — Plateforme SaaS de Gestion Locative et Immobilière</image:title>
+      <image:caption>BayBay par Malik Bouaissi : solution hybride cloud et logiciel Windows pour propriétaires bailleurs, SCI et gestionnaires immobiliers.</image:caption>
+    </image:image>
+  </url>
+
+  <!-- 2. Page À propos & Architecture technique BayBay -->
+  <url>
+    <loc>https://baybay.mb-site.com/a-propos</loc>
+    <lastmod>2026-10-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- 3. Page de présentation dédiée -->
+  <url>
+    <loc>https://baybay.mb-site.com/presentation</loc>
+    <lastmod>2026-10-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 4. Création de compte gratuit SaaS Gestion Locative -->
+  <url>
+    <loc>https://baybay.mb-site.com/register</loc>
+    <lastmod>2026-10-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 5. Connexion Espace Propriétaire Bailleur & SCI -->
+  <url>
+    <loc>https://baybay.mb-site.com/login</loc>
+    <lastmod>2026-10-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+</urlset>

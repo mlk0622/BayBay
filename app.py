@@ -2390,6 +2390,16 @@ def a_propos():
     return render_template('a_propos.html', app_version=VERSION)
 
 
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    return send_from_directory(app.static_folder, 'sitemap.xml', mimetype='application/xml')
+
+
+@app.route('/robots.txt')
+def robots_txt():
+    return send_from_directory(app.static_folder, 'robots.txt', mimetype='text/plain')
+
+
 @app.route('/sci/<int:sci_id>')
 @login_required
 def vue_sci(sci_id):

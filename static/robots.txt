@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Allow: /a-propos
+Allow: /presentation
+Allow: /login
+Allow: /register
+Allow: /static/
+Disallow: /api/
+Disallow: /logout
+Disallow: /switch-account
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /static/images/
+
+Sitemap: https://baybay.mb-site.com/sitemap.xml

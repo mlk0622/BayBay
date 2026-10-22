@@ -3,9 +3,112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="BayBay - Suite logicielle complète de gestion locative immobilière combinant application bureau Windows et SaaS cloud dédié.">
+  <meta name="description" content="BayBay (Bay Bay) — Logiciel et plateforme SaaS de gestion locative immobilière en ligne et sur Windows : quittances de loyer conformes Loi ALUR certifiées SHA-256, appels de loyer automatiques SMTP, gestion SCI et biens immobiliers, suivi des loyers, états des lieux et aide à la déclaration fiscale 2044 / 2072.">
+  <meta name="keywords" content="BayBay, Bay Bay, BayBay SaaS, BayBay gestion locative, baybay.mb-site.com, gestion locative, logiciel de gestion locative, application gestion locative, gestion locative en ligne, SaaS gestion immobilière, logiciel immobilier bailleur, gestion locative particulier, gestion SCI, logiciel gestion SCI familiale, quittance de loyer, quittance conforme loi ALUR, générateur quittance de loyer PDF, appel de loyer automatique, avis d'échéance loyer, état des lieux numérique, suivi des loyers, régularisation des charges locatives, révision loyer IRL INSEE, comptabilité locative, déclaration 2044, déclaration 2072, relance loyer impayé, Malik Bouaissi">
   <meta name="author" content="Malik Bouaissi">
-  <title>BayBay — Gestion Locative Hybride Simple, Sécurisée & Accessible Partout</title>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://baybay.mb-site.com/">
+  <title>BayBay — Logiciel SaaS de Gestion Locative Immobilière, Quittances ALUR &amp; SCI</title>
+
+  <!-- Open Graph / Réseaux sociaux -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BayBay Gestion Locative">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:url" content="https://baybay.mb-site.com/">
+  <meta property="og:title" content="BayBay — Logiciel SaaS de Gestion Locative Immobilière, Quittances ALUR &amp; SCI">
+  <meta property="og:description" content="Automatisez votre gestion locative en 1 clic : quittances conformes Loi ALUR certifiées SHA-256, appels de loyer automatiques SMTP, gestion multi-SCI, états des lieux et bilan fiscal 2044.">
+  <meta property="og:image" content="https://baybay.mb-site.com/static/images/mockup-pc.png">
+  <meta property="og:image:alt" content="Interface BayBay — Logiciel de Gestion Locative Immobilière">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BayBay — Logiciel SaaS de Gestion Locative Immobilière &amp; SCI">
+  <meta name="twitter:description" content="Suite logicielle hybride (Cloud SaaS + Application Windows) pour propriétaires bailleurs et SCI : quittances ALUR, appels de loyer, états des lieux et fiscalité.">
+  <meta name="twitter:image" content="https://baybay.mb-site.com/static/images/mockup-pc.png">
+
+  <!-- Données structurées Schema.org (JSON-LD) pour Google Rich Snippets -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://baybay.mb-site.com/#website",
+        "url": "https://baybay.mb-site.com/",
+        "name": "BayBay",
+        "alternateName": ["Bay Bay", "BayBay Gestion Locative", "BayBay SaaS"],
+        "description": "Plateforme SaaS et logiciel bureau de gestion locative immobilière pour propriétaires bailleurs et SCI.",
+        "inLanguage": "fr-FR",
+        "publisher": {
+          "@type": "Person",
+          "name": "Malik Bouaissi",
+          "url": "https://mb-site.com/"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://baybay.mb-site.com/#software",
+        "name": "BayBay — Gestion Locative Immobilière",
+        "alternateName": "Bay Bay",
+        "url": "https://baybay.mb-site.com/",
+        "image": "https://baybay.mb-site.com/static/images/mockup-pc.png",
+        "applicationCategory": "BusinessApplication, FinanceApplication",
+        "applicationSubCategory": "Logiciel de Gestion Locative Immobilière & SCI",
+        "operatingSystem": "Web SaaS, Windows 10, Windows 11",
+        "softwareVersion": "{{ app_version | default('4.0.5') }}",
+        "author": {
+          "@type": "Person",
+          "name": "Malik Bouaissi",
+          "url": "https://mb-site.com/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR",
+          "availability": "https://schema.org/InStock"
+        },
+        "featureList": [
+          "Génération de quittances de loyer conformes Loi ALUR certifiées SHA-256 avec QR Code",
+          "Envoi automatique programmé des appels de loyer et avis d'échéance par e-mail SMTP",
+          "Gestion multi-propriétés, immeubles, lots et sociétés civiles immobilières (SCI)",
+          "Suivi des encaissements, comptes locatifs, relances d'impayés et garants",
+          "États des lieux numériques avec photos horodatées et coffre-fort documentaire",
+          "Bilan fiscal locatif et synthèse pour déclaration 2044 et 2072"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://baybay.mb-site.com/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Qu'est-ce que BayBay (Bay Bay) Gestion Locative ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "BayBay est une suite logicielle hybride de gestion locative immobilière combinant une plateforme web SaaS (baybay.mb-site.com) et une application de bureau Windows pour gérer vos biens immobiliers, SCI, locataires, appels de loyer et quittances ALUR."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Les quittances de loyer générées par BayBay sont-elles conformes à la Loi ALUR ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Oui, BayBay génère des quittances de loyer PDF conformes à la Loi ALUR distinguant le loyer nu et les provisions sur charges, signées numériquement et dotées d'une clé de vérification publique SHA-256 avec QR Code."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Peut-on gérer plusieurs SCI et automatiser l'envoi des appels de loyer ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Oui, BayBay permet de gérer plusieurs SCI ou biens en nom propre, d'automatiser l'envoi mensuel des avis d'échéance et quittances par SMTP et de préparer les bilans fiscaux 2044 et 2072."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
   <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
