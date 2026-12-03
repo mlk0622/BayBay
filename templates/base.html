@@ -9,8 +9,8 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-fade1">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-fade1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-fade2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-fade2">
     <style>
         .rich-editor-shell {
             border: 1px solid var(--editor-border);
@@ -487,7 +487,7 @@
     </div>
     {% endif %}
 
-    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}-fade1"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}-fade2"></script>
     <script>
         function emailVariable(name) {
             return String.fromCharCode(123, 123) + name + String.fromCharCode(125, 125);
@@ -872,12 +872,9 @@
             }
 
             function revealWrapperSmoothly(wrapper) {
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        wrapper.classList.remove('fade-out');
-                        isTransitioning = false;
-                    });
-                });
+                void wrapper.offsetWidth;
+                wrapper.classList.remove('fade-out');
+                isTransitioning = false;
             }
 
             // AJAX loader

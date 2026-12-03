@@ -93,13 +93,9 @@ function openModal(modalId) {
     modal.classList.add('active-modal', 'modal-animating');
     document.body.style.overflow = 'hidden';
 
-    // Force layout at opacity: 0, then trigger smooth fade-in on next frame
+    // Commit initial opacity: 0 frame, then smoothly fade in to opacity: 1
     void modal.offsetWidth;
-    requestAnimationFrame(() => {
-        if (modal.classList.contains('modal-animating')) {
-            modal.classList.add('modal-visible');
-        }
-    });
+    modal.classList.add('modal-visible');
 
     // Close when clicking backdrop
     modal.onclick = function(e) {
@@ -235,13 +231,10 @@ function showNotification(message, type = 'info') {
 
     document.body.appendChild(notification);
 
-    // Smooth fade-in
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            notification.classList.remove('opacity-0', '-translate-y-2');
-            notification.classList.add('opacity-100', 'translate-y-0');
-        });
-    });
+    // Commit initial opacity: 0 frame, then smoothly fade in
+    void notification.offsetWidth;
+    notification.classList.remove('opacity-0', '-translate-y-2');
+    notification.classList.add('opacity-100', 'translate-y-0');
 
     // Smooth fade-out after 3 seconds
     setTimeout(() => {

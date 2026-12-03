@@ -609,7 +609,7 @@ function openLightbox(url) {
     lb.classList.remove('hidden', 'modal-visible');
     lb.classList.add('modal-animating');
     void lb.offsetWidth;
-    requestAnimationFrame(() => lb.classList.add('modal-visible'));
+    lb.classList.add('modal-visible');
 }
 
 function closeLightbox() {
