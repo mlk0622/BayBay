@@ -250,7 +250,7 @@ function createMainWindow() {
             failedUrls.clear();
             const curUrl = mainWindow.webContents.getURL();
             if (curUrl && curUrl.startsWith(CLOUD_URL)) {
-                mainWindow.webContents.reload();
+                mainWindow.webContents.reloadIgnoringCache();
             } else {
                 mainWindow.loadURL(CLOUD_URL);
             }

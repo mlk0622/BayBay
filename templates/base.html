@@ -700,7 +700,7 @@
             };
 
             document.addEventListener('DOMContentLoaded', () => {
-                document.querySelectorAll('[data-target]').forEach(setupEditor);
+                document.querySelectorAll('[data-target]').forEach(window.setupEditor);
             });
 
             document.addEventListener('selectionchange', () => {
@@ -951,7 +951,7 @@
                             loadedViews[p].innerHTML = v.innerHTML;
                             executeScripts(loadedViews[p]);
                             if (window.setupEditor) {
-                                loadedViews[p].querySelectorAll('[data-target]').forEach(setupEditor);
+                                loadedViews[p].querySelectorAll('[data-target]').forEach(window.setupEditor);
                             }
                         }
                     });
@@ -991,7 +991,7 @@
                         
                         executeScripts(incomingView);
                         if (window.setupEditor) {
-                            incomingView.querySelectorAll('[data-target]').forEach(setupEditor);
+                            incomingView.querySelectorAll('[data-target]').forEach(window.setupEditor);
                         }
                         
                         const elapsedTime = Date.now() - startTime;
@@ -1043,7 +1043,7 @@
                                     oldView.innerHTML = newView.innerHTML;
                                     executeScripts(oldView);
                                     if (window.setupEditor) {
-                                        oldView.querySelectorAll('[data-target]').forEach(setupEditor);
+                                        oldView.querySelectorAll('[data-target]').forEach(window.setupEditor);
                                     }
                                 }
                             }
@@ -1069,7 +1069,7 @@
                                 oldView.innerHTML = newView.innerHTML;
                                 executeScripts(oldView);
                                 if (window.setupEditor) {
-                                    oldView.querySelectorAll('[data-target]').forEach(setupEditor);
+                                    oldView.querySelectorAll('[data-target]').forEach(window.setupEditor);
                                 }
                                 console.log("SPA: Detail page reloaded.");
                             }
@@ -1192,7 +1192,7 @@
                                 loadedViews[path].innerHTML = newView.innerHTML;
                                 executeScripts(loadedViews[path]);
                                 if (window.setupEditor) {
-                                    loadedViews[path].querySelectorAll('[data-target]').forEach(setupEditor);
+                                    loadedViews[path].querySelectorAll('[data-target]').forEach(window.setupEditor);
                                 }
                             }
                         });
