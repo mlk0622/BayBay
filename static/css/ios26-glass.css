@@ -122,13 +122,13 @@ body.app-shell::after {
     background: radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, rgba(129, 140, 248, 0) 68%);
 }
 
-/* Sticky frosted glass navbar (single compositor blur layer) */
+/* Sticky frosted glass navbar (zero backdrop-filter blur re-rasterization on pill slide) */
 .app-nav {
-    background: rgba(15, 23, 42, 0.84) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5) !important;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(11, 17, 30, 0.94) 100%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45) !important;
 }
 
 .app-nav .text-slate-900,
@@ -163,9 +163,13 @@ body.app-shell::after {
     margin: 0 2px !important;
     padding: 0.5rem 1.1rem !important;
     color: rgba(255, 255, 255, 0.9) !important;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition: color 0.18s ease, background-color 0.18s ease !important;
     position: relative;
     z-index: 1;
+}
+
+.app-nav .nav-pill-container a:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
 }
 
 .app-nav a i,
@@ -183,9 +187,8 @@ body.app-shell::after {
 .app-nav a.bg-primary {
     background: rgba(255, 255, 255, 0.22) !important;
     color: #ffffff !important;
-    font-weight: 700 !important;
-    border: 1px solid rgba(255, 255, 255, 0.45) !important;
-    box-shadow: inset 1px 1px 2px 0 rgba(255, 255, 255, 0.5), 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+    font-weight: 600 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
 }
 
 .app-nav a.bg-primary i,

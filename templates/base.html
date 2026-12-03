@@ -9,8 +9,8 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-fade3">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-fade3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-fade4">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-fade4">
     <style>
         .rich-editor-shell {
             border: 1px solid var(--editor-border);
@@ -346,46 +346,46 @@
                 </div>
 
                 <!-- Navigation Desktop (pilulier) -->
-                <div class="hidden lg:flex items-center gap-1 relative nav-pill-container my-auto overflow-x-auto max-w-full">
-                    <div class="nav-indicator-pill" style="position: absolute; top: 0; left: 0; z-index: 0; border-radius: 9999px; transition: transform 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94), width 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.18s ease; background: rgba(255, 255, 255, 0.22); border: 1.5px solid rgba(255,255,255,0.38); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); pointer-events: none; opacity: 0; will-change: transform, width;"></div>
+                <div class="hidden lg:flex items-center gap-1 relative nav-pill-container my-auto">
+                    <div class="nav-indicator-pill" style="position: absolute; top: 4px; bottom: 4px; left: 0; z-index: 0; border-radius: 9999px; transition: none; background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255,255,255,0.34); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28); pointer-events: none; opacity: 0; will-change: transform, width;"></div>
                     <a href="{{ url_for('dashboard') }}"
-                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
-                              {% if request.endpoint == 'dashboard' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
+                       class="px-4 py-2 rounded-lg text-sm font-semibold text-white
+                              {% if request.endpoint == 'dashboard' %}bg-primary{% endif %}">
                         <i class="fas fa-chart-pie mr-2 text-white"></i>Dashboard
                     </a>
                     <a href="{{ url_for('liste_biens') }}"
-                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
-                              {% if request.endpoint == 'liste_biens' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
+                       class="px-4 py-2 rounded-lg text-sm font-semibold text-white
+                              {% if request.endpoint == 'liste_biens' %}bg-primary{% endif %}">
                         <i class="fas fa-home mr-2 text-white"></i>Biens
                     </a>
                     <a href="{{ url_for('liste_locataires') }}"
-                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
-                              {% if request.endpoint == 'liste_locataires' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
+                       class="px-4 py-2 rounded-lg text-sm font-semibold text-white
+                              {% if request.endpoint == 'liste_locataires' %}bg-primary{% endif %}">
                         <i class="fas fa-users mr-2 text-white"></i>Locataires
                     </a>
                     <a href="{{ url_for('appels_loyer') }}"
-                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
-                              {% if request.endpoint == 'appels_loyer' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
+                       class="px-4 py-2 rounded-lg text-sm font-semibold text-white
+                              {% if request.endpoint == 'appels_loyer' %}bg-primary{% endif %}">
                         <i class="fas fa-file-invoice mr-2 text-white"></i>Appels
                     </a>
                     <a href="{{ url_for('quittances') }}"
-                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
-                              {% if request.endpoint == 'quittances' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
+                       class="px-4 py-2 rounded-lg text-sm font-semibold text-white
+                              {% if request.endpoint == 'quittances' %}bg-primary{% endif %}">
                         <i class="fas fa-receipt mr-2 text-white"></i>Quittances
                     </a>
                     <a href="{{ url_for('resume_loyers') }}"
-                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
-                              {% if request.endpoint == 'resume_loyers' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
+                       class="px-4 py-2 rounded-lg text-sm font-semibold text-white
+                              {% if request.endpoint == 'resume_loyers' %}bg-primary{% endif %}">
                         <i class="fas fa-chart-bar mr-2 text-white"></i>Résumé
                     </a>
                     <a href="{{ url_for('comptes_locatifs') }}"
-                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
-                              {% if request.endpoint == 'comptes_locatifs' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
+                       class="px-4 py-2 rounded-lg text-sm font-semibold text-white
+                              {% if request.endpoint == 'comptes_locatifs' %}bg-primary{% endif %}">
                         <i class="fas fa-calculator mr-2 text-white"></i>Comptes
                     </a>
                     <a href="{{ url_for('parametres') }}"
-                       class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors text-white
-                              {% if request.endpoint == 'parametres' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
+                       class="px-3 py-2 rounded-lg text-sm font-semibold text-white
+                              {% if request.endpoint == 'parametres' %}bg-primary{% endif %}">
                         <i class="fas fa-cog text-white"></i>
                     </a>
                 </div>
@@ -788,53 +788,74 @@
                 });
             }
 
-            // Sync the sliding indicator pill
-            function syncNavPillWithCurrentRoute() {
+            // Sync the sliding indicator pill (without interrupting an active slide)
+            let pillInitialized = false;
+            let currentPillLink = null;
+            const PILL_TRANSITION = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+
+            function applyPillPosition(pill, activeLink, animate) {
+                if (!pill || !activeLink) return;
+                pill.style.transition = animate ? PILL_TRANSITION : 'none';
+                pill.style.opacity = '1';
+                pill.style.transform = `translate3d(${activeLink.offsetLeft}px, 0, 0)`;
+                pill.style.width = `${activeLink.offsetWidth}px`;
+                if (!animate) {
+                    void pill.offsetWidth;
+                    pill.style.transition = PILL_TRANSITION;
+                }
+                pillInitialized = true;
+                currentPillLink = activeLink;
+            }
+
+            function syncNavPillWithCurrentRoute(force = false) {
                 const container = document.querySelector('.nav-pill-container');
                 const pill = document.querySelector('.nav-indicator-pill');
                 if (!container || !pill) return;
-                
+
                 let activeLink = null;
                 const currentPath = normalizePath(window.location.pathname);
-                
-                container.querySelectorAll('a').forEach(a => {
-                    a.classList.remove('bg-primary', 'text-white');
-                    a.style.background = 'transparent';
-                    a.style.boxShadow = 'none';
-                    a.style.color = 'var(--text-muted)';
-                    a.style.position = 'relative';
-                    a.style.zIndex = '1';
-                });
-                
+
                 container.querySelectorAll('a').forEach(a => {
                     const path = normalizePath(new URL(a.href).pathname);
-                    if (currentPath === path) {
-                        activeLink = a;
-                    }
+                    if (currentPath === path) activeLink = a;
                 });
-                
+
+                // Skip redundant DOM/style churn if pill is already smoothly sliding to this exact tab
+                if (!force && pillInitialized && activeLink === currentPillLink) {
+                    return;
+                }
+
+                container.querySelectorAll('a').forEach(a => {
+                    if (a.classList.contains('bg-primary')) {
+                        a.classList.remove('bg-primary');
+                    }
+                    a.style.background = 'transparent';
+                    a.style.boxShadow = 'none';
+                    a.style.color = a === activeLink ? '#ffffff' : 'rgba(255, 255, 255, 0.78)';
+                });
+
                 if (activeLink) {
-                    activeLink.style.color = '#ffffff';
-                    
-                    pill.style.opacity = '1';
-                    pill.style.transform = `translate3d(${activeLink.offsetLeft}px, ${activeLink.offsetTop}px, 0)`;
-                    pill.style.width = `${activeLink.offsetWidth}px`;
-                    pill.style.height = `${activeLink.offsetHeight}px`;
+                    applyPillPosition(pill, activeLink, pillInitialized && !force);
                 } else {
                     pill.style.opacity = '0';
+                    currentPillLink = null;
                 }
             }
 
-            // Slide pill immediately on click (GPU transform)
+            // Slide pill immediately on click (pure GPU transform, no mid-flight interruption)
             function updateNavPill(activeLink) {
                 const container = document.querySelector('.nav-pill-container');
                 const pill = document.querySelector('.nav-indicator-pill');
                 if (!container || !pill || !activeLink) return;
-                
-                pill.style.opacity = '1';
-                pill.style.transform = `translate3d(${activeLink.offsetLeft}px, ${activeLink.offsetTop}px, 0)`;
-                pill.style.width = `${activeLink.offsetWidth}px`;
-                pill.style.height = `${activeLink.offsetHeight}px`;
+
+                container.querySelectorAll('a').forEach(a => {
+                    if (a.classList.contains('bg-primary')) a.classList.remove('bg-primary');
+                    a.style.background = 'transparent';
+                    a.style.boxShadow = 'none';
+                    a.style.color = a === activeLink ? '#ffffff' : 'rgba(255, 255, 255, 0.78)';
+                });
+
+                applyPillPosition(pill, activeLink, pillInitialized);
             }
 
             // Sync mobile menu links
@@ -895,30 +916,26 @@
                 const wrapper = document.getElementById('app-content-wrapper');
                 if (!wrapper) return;
                 
-                // 1. Instantly move navigation indicator pill if it's a tab link click
+                // 1. Instantly slide navigation indicator pill if it's a tab link click
                 if (clickedLink) {
                     const navLink = clickedLink.closest('.nav-pill-container a');
                     if (navLink) {
                         updateNavPill(navLink);
-                        const container = document.querySelector('.nav-pill-container');
-                        container.querySelectorAll('a').forEach(a => {
-                            if (a !== navLink) {
-                                a.style.color = 'var(--text-muted)';
-                            } else {
-                                a.style.color = '#ffffff';
-                            }
-                        });
                     } else {
                         const pill = document.querySelector('.nav-indicator-pill');
                         if (pill) pill.style.opacity = '0';
+                        currentPillLink = null;
                     }
                 } else {
                     const container = document.querySelector('.nav-pill-container');
                     if (container) {
-                        const isTab = Array.from(container.querySelectorAll('a')).some(a => normalizePath(new URL(a.href).pathname) === pathTo);
-                        if (!isTab) {
+                        const matchingTab = Array.from(container.querySelectorAll('a')).find(a => normalizePath(new URL(a.href).pathname) === pathTo);
+                        if (matchingTab) {
+                            updateNavPill(matchingTab);
+                        } else {
                             const pill = document.querySelector('.nav-indicator-pill');
                             if (pill) pill.style.opacity = '0';
+                            currentPillLink = null;
                         }
                     }
                 }
@@ -1427,7 +1444,7 @@
             }
 
             window.addEventListener('resize', () => {
-                syncNavPillWithCurrentRoute();
+                syncNavPillWithCurrentRoute(true);
             });
         })();
     </script>
