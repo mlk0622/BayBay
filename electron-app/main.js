@@ -661,20 +661,28 @@ function downloadAndInstallUpdate(downloadUrl, splashWindow) {
 
             file.on('finish', () => {
                 if (aborted) return;
-                if (totalSize > 0 && downloadedSize !== totalSize) {
-                    abortDownload('Erreur de téléchargement', 'Le fichier téléchargé est incomplet.');
-                    return;
-                }
-                showInstallingScreen(splashWindow);
-                setTimeout(() => {
-                    try {
-                        const child = spawn(filePath, ['/S'], { detached: true, stdio: 'ignore' });
-                        child.unref();
-                        setTimeout(() => app.quit(), 1000);
-                    } catch (e) {
-                        abortDownload('Erreur de lancement', `Impossible de lancer l'installateur: ${e.message}`);
+                file.close(() => {
+                    if (aborted) return;
+                    if (totalSize > 0 && downloadedSize !== totalSize) {
+                        abortDownload('Erreur de téléchargement', 'Le fichier téléchargé est incomplet.');
+                        return;
                     }
-                }, 800);
+                    showInstallingScreen(splashWindow);
+                    setTimeout(() => {
+                        try {
+                            const child = spawn(filePath, ['/S'], {
+                                detached: true,
+                                stdio: 'ignore',
+                                windowsHide: true
+                            });
+                            child.unref();
+                            // Quit immediately so all app.asar/exe file locks are released before NSIS writes
+                            setTimeout(() => app.exit(0), 150);
+                        } catch (e) {
+                            abortDownload('Erreur de lancement', `Impossible de lancer l'installateur: ${e.message}`);
+                        }
+                    }, 350);
+                });
             });
         });
 

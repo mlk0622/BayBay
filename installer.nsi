@@ -3,8 +3,8 @@ Unicode true
 SetCompressor /SOLID lzma
 
 !define APP_NAME "Bay Bay"
-!define APP_VERSION "4.0.7"
-!define APP_VERSION_WIN "4.0.7.0"
+!define APP_VERSION "4.0.8"
+!define APP_VERSION_WIN "4.0.8.0"
 !define APP_PUBLISHER "Bay Bay"
 !define APP_URL "https://github.com/mlk0622/BayBay"
 !define APP_DIR "BayBay-win32-x64"
@@ -48,11 +48,11 @@ VIAddVersionKey /LANG=${LANG_FRENCH} "FileVersion" "${APP_VERSION_WIN}"
 VIAddVersionKey /LANG=${LANG_FRENCH} "ProductVersion" "${APP_VERSION_WIN}"
 
 Section "MainSection" SEC01
-  ; Terminate any running app processes to prevent file locking
-  nsExec::Exec 'taskkill /F /T /IM BayBay.exe'
-  nsExec::Exec 'taskkill /F /T /IM "Bay Bay.exe"'
-  nsExec::Exec 'taskkill /F /T /IM BayBay.exe.tmp'
-  Sleep 1000
+  ; Terminate running BayBay processes WITHOUT /T so this installer never kills itself
+  nsExec::Exec 'taskkill /F /IM BayBay.exe'
+  nsExec::Exec 'taskkill /F /IM "Bay Bay.exe"'
+  nsExec::Exec 'taskkill /F /IM BayBay.exe.tmp'
+  Sleep 1500
 
   SetOutPath "$INSTDIR"
   SetOverwrite on
@@ -81,14 +81,14 @@ Section -Post
   WriteRegStr HKCU "Software\Classes\AppUserModelId\com.baybay.gestionlocative" "DisplayName" "${APP_NAME}"
   WriteRegStr HKCU "Software\Classes\AppUserModelId\com.baybay.gestionlocative" "Icon" "$INSTDIR\BayBay.exe,0"
 
-  ; Run app immediately after install finishes
-  ExecShell "" "$INSTDIR\BayBay.exe"
+  ; Relaunch updated app immediately after install finishes (works in both GUI and /S silent mode)
+  Exec '"$INSTDIR\BayBay.exe"'
 SectionEnd
 
 Section Uninstall
-  nsExec::Exec 'taskkill /F /T /IM BayBay.exe'
-  nsExec::Exec 'taskkill /F /T /IM "Bay Bay.exe"'
-  Sleep 800
+  nsExec::Exec 'taskkill /F /IM BayBay.exe'
+  nsExec::Exec 'taskkill /F /IM "Bay Bay.exe"'
+  Sleep 1000
 
   Delete "$INSTDIR\${APP_NAME}.url"
   Delete "$INSTDIR\uninstall.exe"
