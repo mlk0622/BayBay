@@ -3,8 +3,8 @@ Unicode true
 SetCompressor /SOLID lzma
 
 !define APP_NAME "Bay Bay"
-!define APP_VERSION "4.0.6"
-!define APP_VERSION_WIN "4.0.6.0"
+!define APP_VERSION "4.0.7"
+!define APP_VERSION_WIN "4.0.7.0"
 !define APP_PUBLISHER "Bay Bay"
 !define APP_URL "https://github.com/mlk0622/BayBay"
 !define APP_DIR "BayBay-win32-x64"
