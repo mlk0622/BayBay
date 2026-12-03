@@ -10,6 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}">
     <style>
         .rich-editor-shell {
             border: 1px solid var(--editor-border);
@@ -232,7 +233,7 @@
             }
         }
 
-        // frame: true is used in Electron — native Windows titlebar handles
+        // frame: true is used in Electron - native Windows titlebar handles
         // minimize/maximize/close. The custom HTML titlebar must stay hidden.
         {
             const titlebar = document.getElementById('electron-titlebar');
@@ -409,7 +410,29 @@
         </main>
     </div>
 
-    <!-- Modals -->
+    <!-- Global Footer (Obligations légales LCEN / RGPD / CNIL) -->
+    <footer class="no-print mt-auto border-t border-white/10 py-6 px-4 sm:px-8 bg-black/40 text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <img src="{{ url_for('static', filename='images/door_logo.png') }}" class="w-5 h-5 object-contain" alt="BayBay Logo">
+                <span class="font-bold text-white">BayBay</span>
+                <span>- © 2026 Malik Bouaissi. Tous droits réservés.</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
+                <a href="{{ url_for('mentions_legales') }}" class="hover:text-white transition-colors">Mentions Légales</a>
+                <a href="{{ url_for('politique_confidentialite') }}" class="hover:text-white transition-colors">Politique de Confidentialité</a>
+                <a href="{{ url_for('cgu') }}" class="hover:text-white transition-colors">CGU</a>
+                <a href="{{ url_for('cgv') }}" class="hover:text-white transition-colors">CGV</a>
+                <button type="button" onclick="window.BayBayCookieConsent.open()" class="hover:text-white transition-colors cursor-pointer bg-transparent border-0 p-0 text-xs text-slate-400 inline-flex items-center gap-1">
+                    <i class="fas fa-cookie-bite text-amber-400"></i>
+                    <span>Gestion des cookies</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals (uniquement pour utilisateurs authentifies) -->
+    {% if current_user.is_authenticated %}
     {% include 'modals/choix_ajout_modal.html' %}
     {% include 'modals/sci_modal.html' %}
     {% include 'modals/bien_modal.html' %}
@@ -433,7 +456,7 @@
                         <h3 id="emailPreviewTitle" class="text-xl font-semibold text-white">Aperçu du mail</h3>
                         <p class="text-sm text-white/60 mt-1">Rendu HTML exact avant envoi</p>
                     </div>
-                    <button type="button" onclick="closeEmailPreviewModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20">
+                    <button type="button" onclick="closeEmailPreviewModal()" aria-label="Fermer l'aperçu" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -443,10 +466,11 @@
                 </div>
             </div>
             <div class="flex-1 min-h-0 bg-black/40 p-4 overflow-hidden">
-                <iframe id="emailPreviewFrame" title="Aperçu du mail" class="w-full h-full min-h-[68vh] rounded-2xl border border-slate-200 bg-white overflow-auto"></iframe>
+                <iframe id="emailPreviewFrame" sandbox="" title="Aperçu du mail" class="w-full h-full min-h-[68vh] rounded-2xl border border-slate-200 bg-white overflow-auto"></iframe>
             </div>
         </div>
     </div>
+    {% endif %}
 
     <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}"></script>
     <script>
@@ -667,6 +691,8 @@
                 setEditorValue(root, html);
             };
 
+            window.setupEditor = setupEditor;
+
             window.getRichTextEditorValue = function(editorId) {
                 const target = document.getElementById(editorId);
                 if (!target) return '';
@@ -835,12 +861,12 @@
             function loadPageViaAjax(url, clickedLink = null, forceReload = false) {
                 if (isTransitioning) return;
                 
-                const fromUrl = window.location.href;
-                const toUrl = url;
-                const pathFrom = normalizePath(new URL(fromUrl).pathname);
-                const pathTo = normalizePath(new URL(toUrl).pathname);
+                const fromUrlObj = new URL(fromUrl, window.location.origin);
+                const toUrlObj = new URL(toUrl, window.location.origin);
+                const pathFrom = normalizePath(fromUrlObj.pathname);
+                const pathTo = normalizePath(toUrlObj.pathname);
                 
-                if (pathFrom === pathTo && !forceReload) return;
+                if (pathFrom === pathTo && fromUrlObj.search === toUrlObj.search && !forceReload) return;
                 
                 const wrapper = document.getElementById('app-content-wrapper');
                 if (!wrapper) return;
@@ -1301,6 +1327,8 @@
                 else if (type === 'locataire') url = `/api/locataire/${id}`;
                 else if (type === 'appel') url = `/api/appel-loyer/${id}`;
                 else if (type === 'quittance') url = `/api/quittance/${id}`;
+                else if (type === 'programmation') url = `/api/programmation-appel/${id}`;
+                else if (type === 'paiement') url = `/api/paiement/${id}`;
 
                 if (!url) return;
 
@@ -1364,5 +1392,6 @@
             });
         })();
     </script>
+    <script src="{{ url_for('static', filename='js/cookie-consent.js') }}?v={{ app_version }}"></script>
 </body>
 </html>

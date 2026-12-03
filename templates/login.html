@@ -51,6 +51,12 @@
             <i class="fas fa-arrow-right-to-bracket text-xs"></i>
             <span>Se connecter</span>
         </button>
+
+        <!-- Mention succincte RGPD -->
+        <p class="text-[11px] text-slate-400 leading-relaxed text-center mt-3">
+            <i class="fas fa-lock text-slate-400 mr-1"></i>
+            Authentification sécurisée. Vos données sont protégées conformément à notre <a href="{{ url_for('politique_confidentialite') }}" target="_blank" class="text-blue-400 hover:underline">Politique de Confidentialité</a>.
+        </p>
     </form>
 
     <p class="mt-6 text-xs text-slate-400">
@@ -63,7 +69,7 @@
 {% endif %}
 
 <script>
-const isDesktopApp = Boolean(
+var _loginIsDesktop = Boolean(
     window.electronAPI ||
     navigator.userAgent.includes('BayBayDesktop') ||
     navigator.userAgent.includes('Electron') ||
@@ -71,13 +77,13 @@ const isDesktopApp = Boolean(
 );
 
 // Si environnement desktop détecté, masquer et supprimer le widget Captcha
-if (isDesktopApp) {
+if (_loginIsDesktop) {
     const tw = document.getElementById('turnstile-wrapper');
     if (tw) tw.remove();
 }
 
 function validateLoginForm(e) {
-    if (isDesktopApp) {
+    if (_loginIsDesktop) {
         return true;
     }
     const turnstileInput = document.querySelector('[name="cf-turnstile-response"]');

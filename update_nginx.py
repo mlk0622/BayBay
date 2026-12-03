@@ -1,6 +1,6 @@
-import paramiko
+from ssh_config import connect_ssh, exec_sudo
 
-conf = """# 1. Redirection 301 www -> apex (mb-site.com)
+conf = r"""# 1. Redirection 301 www -> apex (mb-site.com)
 server {
     listen 80;
     listen [::]:80;
@@ -22,6 +22,14 @@ server {
     index index.html index.htm;
 
     client_max_body_size 100M;
+    server_tokens off;
+
+    # En-tetes de securite globaux
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
     # Cloudflare Real-IP
     set_real_ip_from 103.21.244.0/22;
@@ -101,25 +109,29 @@ server {
         proxy_connect_timeout 75s;
     }
 
-    # Documents HTML (Revalidation propre sans no-store)
+    # Documents HTML (Revalidation propre sans no-store + securite)
     location / {
         add_header Cache-Control "public, max-age=0, must-revalidate";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
         try_files $uri $uri.html $uri/ /index.html;
     }
 }
 """
 
-client = paramiko.SSHClient()
-client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-client.connect('88.190.118.23', port=33000, username='baybay', password=r'B@yb@ylesafricains*!!09', timeout=10)
+client, settings = connect_ssh(timeout=10)
 
 sftp = client.open_sftp()
 with sftp.file('/tmp/mb_nginx_new.conf', 'w') as f:
     f.write(conf)
 sftp.close()
 
-cmd = 'echo B@yb@ylesafricains*!!09 | sudo -S mv /tmp/mb_nginx_new.conf /etc/nginx/sites-available/mb-site.com && echo B@yb@ylesafricains*!!09 | sudo -S nginx -t && echo B@yb@ylesafricains*!!09 | sudo -S systemctl reload nginx'
-stdin, stdout, stderr = client.exec_command(cmd)
-print('STDOUT:', stdout.read().decode())
-print('STDERR:', stderr.read().decode())
+cmd = "sudo -S sh -c 'mv /tmp/mb_nginx_new.conf /etc/nginx/sites-available/mb-site.com && nginx -t && systemctl reload nginx'"
+status, out, err = exec_sudo(client, cmd, settings)
+print('EXIT:', status)
+print('STDOUT:', out)
+print('STDERR:', err)
 client.close()

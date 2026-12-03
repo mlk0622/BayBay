@@ -103,10 +103,26 @@
             </div>
         </div>
 
+        <!-- Acceptation obligatoire CGU & RGPD (Non pré-cochée) -->
+        <div class="pt-2">
+            <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" id="accept_cgu_rgpd" name="accept_cgu_rgpd" value="1" required class="mt-0.5 w-4 h-4 rounded border-white/20 text-blue-600 focus:ring-blue-500 bg-white/5 cursor-pointer">
+                <span class="leading-relaxed">
+                    J'ai lu et j'accepte expressément les <a href="{{ url_for('cgu') }}" target="_blank" class="text-blue-400 hover:text-blue-300 underline font-semibold">Conditions Générales d'Utilisation (CGU)</a> et la <a href="{{ url_for('politique_confidentialite') }}" target="_blank" class="text-blue-400 hover:text-blue-300 underline font-semibold">Politique de Confidentialité</a>.
+                </span>
+            </label>
+        </div>
+
         <button type="submit" id="submitBtn" disabled class="w-full cursor-not-allowed opacity-50 mt-4 py-3 bg-blue-600 font-bold rounded-xl shadow-lg shadow-blue-600/30 transition-all text-white flex items-center justify-center gap-2">
             <i class="fas fa-paper-plane text-xs"></i>
             <span id="submitBtnText">Remplir les exigences pour continuer</span>
         </button>
+
+        <!-- Mention succincte d'information RGPD -->
+        <p class="text-[11px] text-slate-400 leading-relaxed text-center mt-3">
+            <i class="fas fa-shield-halved text-blue-400 mr-1"></i>
+            Vos données font l'objet d'un traitement pour la création et la gestion de votre compte. Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et d'effacement en contactant <a href="mailto:contact@mb-site.com" class="text-blue-400 hover:underline">contact@mb-site.com</a>. Consultez notre <a href="{{ url_for('politique_confidentialite') }}" target="_blank" class="text-blue-400 hover:underline">Politique de Confidentialité</a>.
+        </p>
     </form>
 
     <p class="mt-6 text-xs text-slate-400">
@@ -200,7 +216,10 @@ function validateBeforeSubmit(e) {
                 : "text-[11px] font-bold text-red-400";
         }
 
-        if (validCount === 6) {
+        const acceptCgu = document.getElementById('accept_cgu_rgpd');
+        const isCguChecked = Boolean(acceptCgu && acceptCgu.checked);
+
+        if (validCount === 6 && isCguChecked) {
             isAllValid = true;
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -213,7 +232,13 @@ function validateBeforeSubmit(e) {
                 submitBtn.disabled = true;
                 submitBtn.className = "w-full cursor-not-allowed opacity-50 mt-4 py-3 bg-blue-600 font-bold rounded-xl shadow-lg shadow-blue-600/30 transition-all text-white flex items-center justify-center gap-2";
             }
-            if (submitBtnText) submitBtnText.textContent = `Remplir les exigences (${validCount}/6)`;
+            if (submitBtnText) {
+                if (validCount < 6) {
+                    submitBtnText.textContent = `Remplir les exigences (${validCount}/6)`;
+                } else {
+                    submitBtnText.textContent = "Accepter les CGU pour continuer";
+                }
+            }
         }
     }
 
@@ -221,6 +246,10 @@ function validateBeforeSubmit(e) {
         if (pwInput) pwInput.addEventListener(evt, () => setTimeout(checkRules, 10));
         if (confirmInput) confirmInput.addEventListener(evt, () => setTimeout(checkRules, 10));
     });
+    const acceptCgu = document.getElementById('accept_cgu_rgpd');
+    if (acceptCgu) {
+        acceptCgu.addEventListener('change', checkRules);
+    }
 
     checkRules();
 })();

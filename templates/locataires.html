@@ -73,10 +73,10 @@
                                 <button onclick="openPaiementModal({{ loc.id }})" class="action-btn" style="background: rgba(52, 199, 89, 0.1); color: #34c759;" title="Paiement">
                                     <i class="fas fa-euro-sign"></i>
                                 </button>
-                                <button onclick="editLocataire({{ loc.id }}, '{{ loc.nom|e }}', '{{ loc.prenom|e }}', '{{ (loc.email or '')|e }}', '{{ (loc.telephone or '')|e }}', '{{ (loc.adresse_precedente or '')|e }}', '{{ loc.depot_garantie or '' }}', '{{ loc.date_debut_bail or '' }}', '{{ loc.date_fin_bail or '' }}', '{{ loc.statut.value }}', '{{ loc.appartement_id or '' }}')" class="action-btn edit" title="Modifier">
+                                <button onclick="editLocataire({{ loc.id }}, {{ loc.nom|tojson|forceescape }}, {{ loc.prenom|tojson|forceescape }}, {{ (loc.email or '')|tojson|forceescape }}, {{ (loc.telephone or '')|tojson|forceescape }}, {{ (loc.adresse_precedente or '')|tojson|forceescape }}, {{ (loc.depot_garantie|string if loc.depot_garantie is not none else '')|tojson|forceescape }}, {{ (loc.date_debut_bail|string if loc.date_debut_bail else '')|tojson|forceescape }}, {{ (loc.date_fin_bail|string if loc.date_fin_bail else '')|tojson|forceescape }}, {{ loc.statut.value|tojson|forceescape }}, {{ (loc.appartement_id|string if loc.appartement_id else '')|tojson|forceescape }})" class="action-btn edit" title="Modifier">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button onclick="showDeleteModal('locataire', {{ loc.id }}, '{{ loc.nom_complet|e }}')" class="action-btn delete" title="Supprimer">
+                                <button onclick="showDeleteModal('locataire', {{ loc.id }}, {{ loc.nom_complet|tojson|forceescape }})" class="action-btn delete" title="Supprimer">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -102,7 +102,7 @@
 <script>
 var appartementsData = [
     {% for appart in appartements %}
-    { id: {{ appart.id }}, label: "{{ appart.numero_porte }} - {{ appart.bien.adresse[:30] }} ({{ appart.bien.sci.nom }})" },
+    { id: {{ appart.id }}, label: {{ (appart.numero_porte ~ ' - ' ~ (appart.bien.adresse[:30] if appart.bien and appart.bien.adresse else '') ~ ' (' ~ (appart.bien.sci.nom if appart.bien and appart.bien.sci else 'Direct') ~ ')')|tojson }} },
     {% endfor %}
 ];
 
@@ -114,7 +114,10 @@ function openLocataireModal() {
     const select = document.getElementById('locataireAppartement');
     select.innerHTML = '<option value="">-- Non attribué --</option>';
     appartementsData.forEach(a => {
-        select.innerHTML += `<option value="${a.id}">${a.label}</option>`;
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = a.label;
+        select.appendChild(opt);
     });
 
     openModal('locataireModal');

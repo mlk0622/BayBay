@@ -43,10 +43,9 @@ pdf_datas += collect_data_files('reportlab')
 # Combiner toutes les données
 datas = app_files + web_files + pdf_datas
 
-# Ajouter les fichiers optionnels s'ils existent
+# Ajouter les fichiers optionnels s'ils existent (ne jamais embarquer uploads/ local)
 optional_files = [
     ('etatdeslieux.pdf', '.'),
-    ('uploads', 'uploads'),
 ]
 
 for src, dst in optional_files:

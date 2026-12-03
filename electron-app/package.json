@@ -1,6 +1,6 @@
 {
   "name": "baybay",
-  "version": "4.0.5",
+  "version": "4.0.6",
   "description": "Bay Bay - Application de gestion immobilière multi-niveaux",
   "main": "main.js",
   "author": "Bay Bay",
@@ -18,14 +18,18 @@
     "dist": "npm run build:win"
   },
   "build": {
-    "appId": "com.baybay.app",
+    "appId": "com.baybay.gestionlocative",
     "productName": "Bay Bay",
     "directories": {
       "output": "release"
     },
     "files": [
       "main.js",
+      "preload.js",
+      "config.json",
       "splash.html",
+      "door_logo.png",
+      "build/icon.ico",
       "package.json"
     ],
     "extraResources": [

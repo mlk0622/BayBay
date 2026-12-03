@@ -215,7 +215,7 @@
 </div>
 
 <script>
-let currentProgrammationId = null;
+var currentProgrammationId = null;
 
 async function sendNow(programmationId) {
     currentProgrammationId = programmationId;
@@ -244,15 +244,11 @@ async function openProgrammationLinkedPdf() {
 }
 
 function openProgrammationEmailModal() {
-    const modal = document.getElementById('programmationEmailModal');
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
+    openModal('programmationEmailModal');
 }
 
 function closeProgrammationEmailModal() {
-    const modal = document.getElementById('programmationEmailModal');
-    modal.classList.add('hidden');
-    modal.style.display = 'none';
+    closeModal('programmationEmailModal');
 }
 
 function applyProgrammationEmailTemplate() {

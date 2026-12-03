@@ -205,8 +205,10 @@ function showNotification(message, type = 'info') {
         <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
             <i class="fas ${icons[type] || icons['info']} text-sm"></i>
         </div>
-        <span class="font-medium">${message}</span>
+        <span class="font-medium"></span>
     `;
+    const msgSpan = notification.querySelector('span');
+    if (msgSpan) msgSpan.textContent = String(message ?? '');
 
     document.body.appendChild(notification);
 
@@ -323,10 +325,10 @@ async function confirmDelete() {
     }
 }
 
-// Close modal when clicking outside
+// Close modal when clicking outside (backdrop containers only, never modal titles/children)
 function initModalListeners() {
     closeAllModals();
-    document.querySelectorAll('[class*="modal"], [id*="Modal"]').forEach(modal => {
+    document.querySelectorAll('[id$="Modal"]').forEach(modal => {
         modal.addEventListener('click', (e) => {
             if (e.target === modal) {
                 closeModal(modal.id);
@@ -489,7 +491,7 @@ document.getElementById('appartForm')?.addEventListener('submit', async (e) => {
     });
 
     if (response.ok) {
-        closeModal('appartementModal');
+        closeModal('appartModal');
         showNotification(appartId ? 'Lot modifié' : 'Lot créé', 'success');
         setTimeout(() => { if (window.refreshPage) window.refreshPage(); else window.location.reload(); }, 500);
     } else {
@@ -545,44 +547,7 @@ document.getElementById('paiementForm')?.addEventListener('submit', async (e) =>
     }
 });
 
-document.getElementById('appelLoyerForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
-
-    const response = await fetch('/api/appel-loyer', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-    });
-
-    if (response.ok) {
-        closeModal('appelLoyerModal');
-        showNotification('Appel de loyer créé', 'success');
-        setTimeout(() => { if (window.refreshPage) window.refreshPage(); else window.location.reload(); }, 500);
-    } else {
-        showNotification('Erreur', 'error');
-    }
-});
-
-document.getElementById('quittanceForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
-
-    const response = await fetch('/api/quittance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-    });
-
-    if (response.ok) {
-        showNotification('Quittance créée', 'success');
-        setTimeout(() => { if (window.refreshPage) window.refreshPage(); else window.location.reload(); }, 500);
-    } else {
-        showNotification('Erreur', 'error');
-    }
-});
+// Note: appelLoyerForm et quittanceForm sont deja geres par onsubmit dans leurs modales respectives (evite double POST)
 
 
 // Fonction pour ouvrir le modal de paiement (utilisée depuis comptes_locatifs.html)
@@ -737,4 +702,4 @@ function toggleAppartFields() {
     }
 }
 
-//# sourceMappingURL=app.js.map
+

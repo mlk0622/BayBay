@@ -652,7 +652,7 @@ body.app-shell.app-loading-blur {
     }
 }
 
-/* Custom Window Titlebar — DISABLED: native frame is used (frame: true in Electron) */
+/* Custom Window Titlebar - DISABLED: native frame is used (frame: true in Electron) */
 .window-titlebar {
     display: none !important;
     height: 0 !important;
@@ -1048,9 +1048,9 @@ html[data-theme="light"] [class*="text-sky-400"]:not(.ios-button *):not(.bg-prim
 html[data-theme="light"] [id$="Modal"] button.bg-white\/10,
 html[data-theme="light"] #emailPreviewModal button.border-white\/20,
 html[data-theme="light"] #emailPreviewModal button.bg-white\/10 {
-    border-color: rgba(92, 92, 100, 0.15) !important;
+    border-color: rgba(92, 92, 100, 0.2) !important;
     background: #FFFFFF !important;
-    color: var(--text-main) !important;
+    color: #121214 !important;
 }
 
 html[data-theme="light"] [id$="Modal"] button.border-white\/20:hover,
@@ -1446,7 +1446,6 @@ button[onclick*="Preview"] {
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
     color: #FFFFFF !important;
 }
-#choixAjoutModal button:hover,
 /* ==========================================================================
    UNIFIED LIQUID GLASS EMPTY STATES (Compact & Elegant)
    ========================================================================== */

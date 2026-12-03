@@ -1,7 +1,7 @@
 import os
 import sys
 import subprocess
-import paramiko
+from ssh_config import connect_ssh, get_sudo_password
 
 if sys.platform == 'win32':
     try:
@@ -10,16 +10,11 @@ if sys.platform == 'win32':
     except AttributeError:
         pass
 
-hostname = "88.190.118.23"
-port = 33000
-username = "baybay"
-password = r"B@yb@ylesafricains*!!09"
-
-def run_cmd(client, cmd, use_sudo=False):
+def run_cmd(client, cmd, use_sudo=False, settings=None):
     print(f"\n[SSH] {cmd}")
     stdin, stdout, stderr = client.exec_command(cmd)
     if use_sudo or "sudo -S" in cmd:
-        stdin.write(password + "\n")
+        stdin.write(get_sudo_password(settings) + "\n")
         stdin.flush()
     status = stdout.channel.recv_exit_status()
     out = stdout.read().decode('utf-8', errors='replace').strip()
@@ -46,11 +41,9 @@ def main():
     print("✅ Bundle créé avec succès !")
 
     # 2. Connexion SSH
-    print(f"\n2. Connexion SSH à {hostname}:{port}...")
-    client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(hostname, port=port, username=username, password=password, timeout=15)
-    print("✅ Connexion SSH établie !")
+    print("\n2. Connexion SSH par clé...")
+    client, settings = connect_ssh(timeout=15)
+    print(f"✅ Connexion SSH établie ({settings['host']}:{settings['port']}) !")
 
     # 3. Transfert du bundle via SFTP
     print("\n3. Transfert SFTP du bundle vers le serveur...")
@@ -77,14 +70,14 @@ def main():
 
     # 5. Synchronisation mb-site vers /var/www/html
     print("\n5. Synchronisation de mb-site...")
-    run_cmd(client, "sudo -S cp -r /home/baybay/baybay/mb-site/* /var/www/html/", use_sudo=True)
-    run_cmd(client, "sudo -S chown -R www-data:www-data /var/www/html", use_sudo=True)
+    run_cmd(client, "sudo -S cp -r /home/baybay/baybay/mb-site/* /var/www/html/", use_sudo=True, settings=settings)
+    run_cmd(client, "sudo -S chown -R www-data:www-data /var/www/html", use_sudo=True, settings=settings)
 
     # 6. Redémarrage des services
     print("\n6. Redémarrage des services Gunicorn et Nginx...")
     run_cmd(client, "systemctl --user daemon-reload")
     run_cmd(client, "systemctl --user restart baybay")
-    run_cmd(client, "sudo -S systemctl restart nginx", use_sudo=True)
+    run_cmd(client, "sudo -S systemctl restart nginx", use_sudo=True, settings=settings)
 
     # 7. Vérification de l'état
     print("\n7. Vérification du statut du service baybay...")

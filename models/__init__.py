@@ -65,7 +65,7 @@ class SCI(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     # --- MODIFICATION : On lie la SCI à l'utilisateur ---
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
 
     nom = db.Column(db.String(200), nullable=False)
     type_sci = db.Column(db.String(20), nullable=False, default='Immeuble')
@@ -108,9 +108,10 @@ class SCI(db.Model):
 
     @property
     def taux_encaissement(self):
-        if self.total_attendu == 0:
+        attendu = self.total_attendu
+        if attendu == 0:
             return Decimal('100.00')
-        return ((self.total_encaisse / self.total_attendu) * 100).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        return ((self.total_encaisse / attendu) * 100).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
 
 class BienImmobilier(db.Model):
@@ -122,8 +123,8 @@ class BienImmobilier(db.Model):
     ville = db.Column(db.String(100), nullable=True)
     type_bien = db.Column(db.String(50), nullable=False)
     charges_json = db.Column(db.Text, nullable=True)
-    sci_id = db.Column(db.Integer, db.ForeignKey('sci.id'), nullable=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    sci_id = db.Column(db.Integer, db.ForeignKey('sci.id'), nullable=True, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True, index=True)
 
     appartements = db.relationship('Appartement', backref='bien', lazy=True, cascade='all, delete-orphan')
 
@@ -201,7 +202,7 @@ class Appartement(db.Model):
     charges = db.Column(db.Numeric(10, 2), nullable=True, default=0)
     nb_pieces = db.Column(db.Integer, nullable=True)
     etage = db.Column(db.String(20), nullable=True)
-    bien_id = db.Column(db.Integer, db.ForeignKey('bien_immobilier.id'), nullable=False)
+    bien_id = db.Column(db.Integer, db.ForeignKey('bien_immobilier.id'), nullable=False, index=True)
     nom_entreprise = db.Column(db.String(200), nullable=True)
     charges_json = db.Column(db.Text, nullable=True)
 
@@ -255,8 +256,8 @@ class Locataire(db.Model):
     depot_garantie = db.Column(db.Numeric(10, 2), nullable=True, default=0)
     date_debut_bail = db.Column(db.Date, nullable=True)
     date_fin_bail = db.Column(db.Date, nullable=True)
-    statut = db.Column(db.Enum(StatutLocataire), default=StatutLocataire.ACTIF)
-    appartement_id = db.Column(db.Integer, db.ForeignKey('appartement.id'), nullable=True)
+    statut = db.Column(db.Enum(StatutLocataire), default=StatutLocataire.ACTIF, index=True)
+    appartement_id = db.Column(db.Integer, db.ForeignKey('appartement.id'), nullable=True, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     paiements = db.relationship('Paiement', backref='locataire', lazy=True, cascade='all, delete-orphan')
@@ -297,25 +298,34 @@ class Locataire(db.Model):
 
     def get_arrieres(self, mois, annee):
         total_arrieres = Decimal('0.00')
+        paiements_map = {(p.annee, p.mois): p for p in self.paiements}
         if not self.date_debut_bail:
-            for paiement in self.paiements:
-                if (paiement.annee < annee) or (paiement.annee == annee and paiement.mois < mois):
+            for (p_annee, p_mois), paiement in paiements_map.items():
+                if (p_annee, p_mois) < (annee, mois):
                     reste = paiement.reste_a_payer
                     if reste > 0:
                         total_arrieres += reste
             return total_arrieres
-        debut_mois = self.date_debut_bail.month
-        debut_annee = self.date_debut_bail.year
-        mois_courant = debut_mois
-        annee_courante = debut_annee
-        while (annee_courante < annee) or (annee_courante == annee and mois_courant < mois):
-            paiement = self.get_paiement_mois(mois_courant, annee_courante)
+
+        limit_period = (annee, mois)
+        if self.statut == StatutLocataire.INACTIF and self.date_fin_bail:
+            fin_next_m = self.date_fin_bail.month + 1
+            fin_next_y = self.date_fin_bail.year + (1 if fin_next_m > 12 else 0)
+            if fin_next_m > 12:
+                fin_next_m = 1
+            limit_period = min(limit_period, (fin_next_y, fin_next_m))
+
+        mois_courant = self.date_debut_bail.month
+        annee_courante = self.date_debut_bail.year
+        total_mensuel = self.total_mensuel
+        while (annee_courante, mois_courant) < limit_period:
+            paiement = paiements_map.get((annee_courante, mois_courant))
             if paiement:
                 reste = paiement.reste_a_payer
                 if reste > 0:
                     total_arrieres += reste
             else:
-                total_arrieres += self.total_mensuel
+                total_arrieres += total_mensuel
             mois_courant += 1
             if mois_courant > 12:
                 mois_courant = 1
@@ -336,10 +346,16 @@ class Locataire(db.Model):
 
     def get_historique_complet(self):
         historique = []
+        paiements_map = {(p.annee, p.mois): p for p in self.paiements}
+        quittances_map = {(q.annee, q.mois): q for q in self.quittances}
+
         if not self.date_debut_bail:
-            for p in self.paiements:
-                quittance = self.get_quittance_mois(p.mois, p.annee)
-                arrieres = self.get_arrieres(p.mois, p.annee)
+            sorted_paiements = sorted(self.paiements, key=lambda x: (x.annee, x.mois))
+            arrieres_cumules = Decimal('0.00')
+            solde = Decimal('0.00')
+            for p in sorted_paiements:
+                reste = p.reste_a_payer
+                solde += reste
                 historique.append({
                     'mois': p.mois,
                     'annee': p.annee,
@@ -347,16 +363,19 @@ class Locataire(db.Model):
                     'charges': p.charges_attendues,
                     'total': p.total_attendu,
                     'paye': p.montant_paye,
-                    'reste': p.reste_a_payer,
+                    'reste': reste,
                     'date_paiement': p.date_paiement,
                     'statut': p.statut.value,
                     'paiement_id': p.id,
-                    'quittance': quittance,
-                    'solde_cumule': Decimal('0.00'),
-                    'arrieres_avant': arrieres
+                    'quittance': quittances_map.get((p.annee, p.mois)),
+                    'solde_cumule': solde,
+                    'arrieres_avant': arrieres_cumules
                 })
-            historique.sort(key=lambda x: (x['annee'], x['mois']), reverse=True)
+                if reste > 0:
+                    arrieres_cumules += reste
+            historique.reverse()
             return historique
+
         debut_mois = self.date_debut_bail.month
         debut_annee = self.date_debut_bail.year
         aujourd_hui = date.today()
@@ -365,13 +384,21 @@ class Locataire(db.Model):
         if self.statut == StatutLocataire.INACTIF and self.date_fin_bail:
             fin_mois = self.date_fin_bail.month
             fin_annee = self.date_fin_bail.year
+
         mois_courant = debut_mois
         annee_courante = debut_annee
-        while (annee_courante < fin_annee) or (annee_courante == fin_annee and mois_courant <= fin_mois):
-            paiement = self.get_paiement_mois(mois_courant, annee_courante)
-            quittance = self.get_quittance_mois(mois_courant, annee_courante)
-            arrieres = self.get_arrieres(mois_courant, annee_courante)
+        loyer_actuel = self.loyer_actuel
+        charges_actuelles = self.charges_actuelles
+        total_mensuel = self.total_mensuel
+        arrieres_cumules = Decimal('0.00')
+        solde = Decimal('0.00')
+
+        while (annee_courante, mois_courant) <= (fin_annee, fin_mois):
+            paiement = paiements_map.get((annee_courante, mois_courant))
+            quittance = quittances_map.get((annee_courante, mois_courant))
             if paiement:
+                reste = paiement.reste_a_payer
+                solde += reste
                 historique.append({
                     'mois': mois_courant,
                     'annee': annee_courante,
@@ -379,39 +406,39 @@ class Locataire(db.Model):
                     'charges': paiement.charges_attendues,
                     'total': paiement.total_attendu,
                     'paye': paiement.montant_paye,
-                    'reste': paiement.reste_a_payer,
+                    'reste': reste,
                     'date_paiement': paiement.date_paiement,
                     'statut': paiement.statut.value,
                     'paiement_id': paiement.id,
                     'quittance': quittance,
-                    'solde_cumule': Decimal('0.00'),
-                    'arrieres_avant': arrieres
+                    'solde_cumule': solde,
+                    'arrieres_avant': arrieres_cumules
                 })
             else:
+                reste = total_mensuel
+                solde += reste
                 historique.append({
                     'mois': mois_courant,
                     'annee': annee_courante,
-                    'loyer': self.loyer_actuel,
-                    'charges': self.charges_actuelles,
-                    'total': self.total_mensuel,
+                    'loyer': loyer_actuel,
+                    'charges': charges_actuelles,
+                    'total': total_mensuel,
                     'paye': Decimal('0.00'),
-                    'reste': self.total_mensuel,
+                    'reste': reste,
                     'date_paiement': None,
                     'statut': 'Impayé',
                     'paiement_id': None,
                     'quittance': quittance,
-                    'solde_cumule': Decimal('0.00'),
-                    'arrieres_avant': arrieres
+                    'solde_cumule': solde,
+                    'arrieres_avant': arrieres_cumules
                 })
+            if reste > 0:
+                arrieres_cumules += reste
             mois_courant += 1
             if mois_courant > 12:
                 mois_courant = 1
                 annee_courante += 1
-        historique.sort(key=lambda x: (x['annee'], x['mois']))
-        solde = Decimal('0.00')
-        for h in historique:
-            solde += h['reste']
-            h['solde_cumule'] = solde
+
         historique.reverse()
         return historique
 
@@ -496,9 +523,12 @@ class PhotoEtatLieux(db.Model):
 
 class Paiement(db.Model):
     __tablename__ = 'paiement'
+    __table_args__ = (
+        db.Index('ix_paiement_loc_periode', 'locataire_id', 'annee', 'mois'),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
-    locataire_id = db.Column(db.Integer, db.ForeignKey('locataire.id'), nullable=False)
+    locataire_id = db.Column(db.Integer, db.ForeignKey('locataire.id'), nullable=False, index=True)
     mois = db.Column(db.Integer, nullable=False)
     annee = db.Column(db.Integer, nullable=False)
     montant_paye = db.Column(db.Numeric(10, 2), nullable=False, default=0)
@@ -540,9 +570,12 @@ class Paiement(db.Model):
 
 class AppelLoyer(db.Model):
     __tablename__ = 'appel_loyer'
+    __table_args__ = (
+        db.Index('ix_appel_loc_periode', 'locataire_id', 'annee', 'mois'),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
-    locataire_id = db.Column(db.Integer, db.ForeignKey('locataire.id'), nullable=False)
+    locataire_id = db.Column(db.Integer, db.ForeignKey('locataire.id'), nullable=False, index=True)
     mois = db.Column(db.Integer, nullable=False)
     annee = db.Column(db.Integer, nullable=False)
     loyer_hc = db.Column(db.Numeric(10, 2), nullable=False)
@@ -564,9 +597,12 @@ class AppelLoyer(db.Model):
 
 class Quittance(db.Model):
     __tablename__ = 'quittance'
+    __table_args__ = (
+        db.Index('ix_quittance_loc_periode', 'locataire_id', 'annee', 'mois'),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
-    locataire_id = db.Column(db.Integer, db.ForeignKey('locataire.id'), nullable=False)
+    locataire_id = db.Column(db.Integer, db.ForeignKey('locataire.id'), nullable=False, index=True)
     mois = db.Column(db.Integer, nullable=False)
     annee = db.Column(db.Integer, nullable=False)
     loyer_hc = db.Column(db.Numeric(10, 2), nullable=False)
@@ -588,10 +624,10 @@ class ConfigEmail(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     # --- MODIFICATION : On lie à l'utilisateur ---
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
 
     email_expediteur = db.Column(db.String(200), nullable=False)
-    mot_de_passe = db.Column(db.String(200), nullable=False)
+    mot_de_passe = db.Column(db.Text, nullable=False)
     serveur_smtp = db.Column(db.String(100), nullable=False, default='smtp.gmail.com')
     port_smtp = db.Column(db.Integer, nullable=False, default=587)
     use_tls = db.Column(db.Boolean, default=True)
@@ -604,7 +640,7 @@ class ProgrammationAppel(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     # --- MODIFICATION : On lie à l'utilisateur ---
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
 
     mois = db.Column(db.Integer, nullable=False)
     annee = db.Column(db.Integer, nullable=False)
@@ -617,15 +653,35 @@ class ProgrammationAppel(db.Model):
     sujet = db.Column(db.Text, nullable=True)  # Sujet personnalisé du mail
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    def _user_active_locataires_query(self):
+        """Retourne la requete des locataires actifs appartenant strictement a self.user_id."""
+        from sqlalchemy import or_
+        user_sci_ids = db.session.query(SCI.id).filter(SCI.user_id == self.user_id)
+        return (
+            Locataire.query
+            .join(Appartement, Locataire.appartement_id == Appartement.id)
+            .join(BienImmobilier, Appartement.bien_id == BienImmobilier.id)
+            .filter(
+                Locataire.statut == StatutLocataire.ACTIF,
+                or_(
+                    BienImmobilier.user_id == self.user_id,
+                    BienImmobilier.sci_id.in_(user_sci_ids),
+                ),
+            )
+        )
+
     def get_locataires(self):
+        base_q = self._user_active_locataires_query()
         if self.tous_locataires:
-            return Locataire.query.filter_by(statut=StatutLocataire.ACTIF).all()
+            return base_q.all()
         if self.locataires_ids:
             import json
             try:
-                ids = json.loads(self.locataires_ids)
-                return Locataire.query.filter(Locataire.id.in_(ids)).all()
-            except:
+                ids = [int(i) for i in json.loads(self.locataires_ids)]
+                if not ids:
+                    return []
+                return base_q.filter(Locataire.id.in_(ids)).all()
+            except Exception:
                 return []
         return []
 
@@ -642,14 +698,9 @@ class ProgrammationAppel(db.Model):
     @property
     def locataires_count(self):
         if self.tous_locataires:
-            return Locataire.query.filter_by(statut=StatutLocataire.ACTIF).count()
+            return self._user_active_locataires_query().count()
         if self.locataires_ids:
-            import json
-            try:
-                ids = json.loads(self.locataires_ids)
-                return len(ids)
-            except:
-                return 0
+            return len(self.get_locataires())
         return 0
 
 

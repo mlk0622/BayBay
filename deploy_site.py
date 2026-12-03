@@ -1,6 +1,6 @@
 import os
 import sys
-import paramiko
+from ssh_config import connect_ssh, exec_sudo
 
 if sys.platform == 'win32':
     try:
@@ -9,18 +9,12 @@ if sys.platform == 'win32':
     except AttributeError:
         pass
 
-hostname = "88.190.118.23"
-port = 33000
-username = "baybay"
-password = r"B@yb@ylesafricains*!!09"
-
 local_mb_dir = os.path.join(os.path.dirname(__file__), "mb-site")
 
 def deploy_mb_site():
-    print(f"Connexion SSH à {hostname}:{port}...")
-    client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(hostname, port=port, username=username, password=password, timeout=15)
+    print("Connexion SSH par clé...")
+    client, settings = connect_ssh(timeout=15)
+    print(f"Connecté à {settings['host']}:{settings['port']} ({settings['username']})")
     
     sftp = client.open_sftp()
     
@@ -47,14 +41,13 @@ def deploy_mb_site():
     sftp.close()
     print("Fichiers transférés dans /tmp. Synchronisation vers /var/www/html...")
     
-    cmd = f"echo '{password}' | sudo -S cp -r {remote_tmp_dir}/* /var/www/html/ && echo '{password}' | sudo -S chown -R www-data:www-data /var/www/html && rm -rf {remote_tmp_dir}"
-    stdin, stdout, stderr = client.exec_command(cmd)
-    exit_status = stdout.channel.recv_exit_status()
+    cmd = f"sudo -S sh -c 'cp -r {remote_tmp_dir}/* /var/www/html/ && chown -R www-data:www-data /var/www/html && rm -rf {remote_tmp_dir}'"
+    exit_status, out, err = exec_sudo(client, cmd, settings)
     
     if exit_status == 0:
         print("✅ Synchronisation réussie vers /var/www/html !")
     else:
-        print("❌ Erreur lors de la synchronisation :", stderr.read().decode())
+        print("❌ Erreur lors de la synchronisation :", err)
         
     client.close()
 

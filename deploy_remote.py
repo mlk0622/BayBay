@@ -2,7 +2,7 @@ import os
 import sys
 import time
 import subprocess
-import paramiko
+from ssh_config import connect_ssh, get_sudo_password
 
 # Configuration de l'encodage pour Windows
 if sys.platform == 'win32':
@@ -12,19 +12,14 @@ if sys.platform == 'win32':
     except AttributeError:
         pass
 
-hostname = "88.190.118.23"
-port = 33000
-username = "baybay"
-password = r"B@yb@ylesafricains*!!09"
-
-def run_ssh_commands(client, commands):
+def run_ssh_commands(client, commands, settings=None):
     for cmd in commands:
         print(f"\nExécution : {cmd}")
         stdin, stdout, stderr = client.exec_command(cmd)
         
         if "sudo -S" in cmd:
             # Injecter le mot de passe dans stdin pour sudo
-            stdin.write(password + "\n")
+            stdin.write(get_sudo_password(settings) + "\n")
             stdin.flush()
             
         # Attendre la fin de l'exécution
@@ -57,11 +52,9 @@ except Exception as ge:
     print(f"Note Git push: {ge}")
 
 try:
-    print(f"Connexion à {hostname}:{port} en tant que {username}...")
-    client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(hostname, port=port, username=username, password=password, timeout=10)
-    print("!!! CONNEXION SSH RÉUSSIE !!!")
+    print("Connexion SSH par clé...")
+    client, settings = connect_ssh(timeout=10)
+    print(f"!!! CONNEXION SSH RÉUSSIE ({settings['host']}:{settings['port']}) !!!")
     
     step1_commands = [
         # Mettre à jour les paquets et installer les dépendances (y compris ClamAV antivirus)
@@ -115,7 +108,7 @@ EOF""",
     ]
     
     # 1. Exécuter la préparation et le clone
-    success = run_ssh_commands(client, step1_commands)
+    success = run_ssh_commands(client, step1_commands, settings=settings)
     if not success:
         print("\n❌ Échec de la préparation.")
         client.close()
@@ -132,7 +125,7 @@ EOF""",
     sftp.close()
 
     # 3. Exécuter le reste des commandes
-    success = run_ssh_commands(client, step2_commands)
+    success = run_ssh_commands(client, step2_commands, settings=settings)
     if success:
         print("\n🎉 DÉPLOIEMENT TERMINÉ AVEC SUCCÈS ! LE SERVEUR EST EN LIGNE SUR LE PORT 33081 !")
     else:

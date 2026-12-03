@@ -137,10 +137,40 @@ p{font-size:14px;color:${textColor};line-height:1.6;margin-bottom:24px}
 <div class="icon">📡</div>
 <h1>Connexion impossible</h1>
 <p>Impossible de se connecter au serveur Bay Bay.<br>Vérifiez votre connexion internet et réessayez.</p>
-<a class="btn" href="javascript:void(0)" onclick="window.location.reload()">Réessayer</a>
-<div class="url">${CLOUD_URL}</div>
+<a class="btn" href="${escapeHtml(CLOUD_URL)}">Réessayer</a>
+<div class="url">${escapeHtml(CLOUD_URL)}</div>
 </div>
 </body></html>`)}`;
+}
+
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+function safeOpenExternal(rawUrl) {
+    try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'))) {
+            shell.openExternal(parsed.toString());
+        } else {
+            console.warn('[Security] Blocked non-HTTPS external URL:', rawUrl);
+        }
+    } catch (e) {
+        console.warn('[Security] Invalid external URL:', rawUrl);
+    }
+}
+
+function isAllowedGitHubDownload(rawUrl) {
+    try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol !== 'https:') return false;
+        const h = parsed.hostname.toLowerCase();
+        return h === 'github.com' || h.endsWith('.githubusercontent.com');
+    } catch (e) {
+        return false;
+    }
 }
 
 function getAppIconPath() {
@@ -172,6 +202,7 @@ function createMainWindow() {
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
+            sandbox: true,
             webSecurity: true,
             preload: path.join(__dirname, 'preload.js')
         },
@@ -181,11 +212,19 @@ function createMainWindow() {
         mainWindow.setIcon(windowIcon);
     } catch (e) {}
 
-    // Indiquer l'environnement Desktop dans l'UserAgent et les Headers HTTP
+    // Indiquer l'environnement Desktop dans l'UserAgent et les Headers HTTP (uniquement sur les origines BayBay)
     try {
         const defaultUa = mainWindow.webContents.getUserAgent();
         mainWindow.webContents.setUserAgent(defaultUa + ' BayBayDesktop/' + app.getVersion());
-        mainWindow.webContents.session.webRequest.onBeforeSendHeaders((details, callback) => {
+        const desktopFilter = {
+            urls: [
+                'https://baybay.mb-site.com/*',
+                'https://mb-site.com/*',
+                'http://127.0.0.1/*',
+                'http://localhost/*'
+            ]
+        };
+        mainWindow.webContents.session.webRequest.onBeforeSendHeaders(desktopFilter, (details, callback) => {
             details.requestHeaders['X-BayBay-Desktop'] = '1';
             callback({ requestHeaders: details.requestHeaders });
         });
@@ -198,6 +237,7 @@ function createMainWindow() {
 
     // Raccourci F8 pour effacer la session (déconnexion forcée), F5 pour recharger
     mainWindow.webContents.on('before-input-event', (event, input) => {
+        if (input.type !== 'keyDown') return;
         if (input.key === 'F8') {
             const session = mainWindow.webContents.session;
             session.clearStorageData().then(() => {
@@ -207,27 +247,27 @@ function createMainWindow() {
             });
         }
         if (input.key === 'F5') {
-            console.log("F5 pressed: reloading and retrying Cloud...");
             failedUrls.clear();
-            mainWindow.loadURL(CLOUD_URL);
+            const curUrl = mainWindow.webContents.getURL();
+            if (curUrl && curUrl.startsWith(CLOUD_URL)) {
+                mainWindow.webContents.reload();
+            } else {
+                mainWindow.loadURL(CLOUD_URL);
+            }
         }
     });
 
     function loadCloudOrFallback() {
         console.log(`Vérification de la disponibilité du serveur Cloud : ${CLOUD_URL}...`);
         checkUrlReachable(CLOUD_URL, 3000).then((isReachable) => {
-            if (mainWindow.isDestroyed()) return;
-            mainWindow.webContents.session.clearCache().then(() => {
-                if (mainWindow.isDestroyed()) return;
-                console.log("Cache Electron effacé pour éviter l'ancien thème/code");
-                if (isReachable) {
-                    console.log(`Le serveur Cloud est en ligne. Chargement de : ${CLOUD_URL}`);
-                    mainWindow.loadURL(CLOUD_URL);
-                } else {
-                    console.log(`Le serveur Cloud est hors ligne. Affichage de l'écran d'erreur de connexion.`);
-                    showConnectionError();
-                }
-            });
+            if (!mainWindow || mainWindow.isDestroyed()) return;
+            if (isReachable) {
+                console.log(`Le serveur Cloud est en ligne. Chargement de : ${CLOUD_URL}`);
+                mainWindow.loadURL(CLOUD_URL);
+            } else {
+                console.log(`Le serveur Cloud est hors ligne. Affichage de l'écran d'erreur de connexion.`);
+                showConnectionError();
+            }
         });
     }
 
@@ -253,18 +293,17 @@ function createMainWindow() {
             console.log(`Serveur Cloud inaccessible. Repli sur le serveur local : ${localUrl}...`);
             mainWindow.loadURL(localUrl);
         } else {
-            // All options exhausted — show styled error page instead of white screen
+            // All options exhausted - show styled error page instead of white screen
             console.log(`Tous les serveurs sont inaccessibles. Affichage de la page d'erreur.`);
             showConnectionError();
         }
     });
 
-    // Interception des téléchargements pour les ouvrir directement dans Chrome (navigateur externe)
+    // Interception des téléchargements pour les ouvrir directement dans le navigateur externe (HTTPS uniquement)
     mainWindow.webContents.session.on('will-download', (event, item, webContents) => {
         const downloadUrl = item.getURL();
-        console.log(`Fichier détecté pour téléchargement -> Ouverture dans Chrome : ${downloadUrl}`);
         event.preventDefault();
-        shell.openExternal(downloadUrl);
+        safeOpenExternal(downloadUrl);
     });
 
     // Navigation interception
@@ -277,16 +316,29 @@ function createMainWindow() {
             return;
         }
 
-        // Si le lien est un fichier / PDF / export -> Ouvrir dans Chrome au lieu de l'application
+        // Si le lien est un fichier / PDF / export -> Ouvrir dans le navigateur externe
         if (url.includes('/pdf/') || url.includes('/uploads/') || url.endsWith('.pdf') || url.includes('download') || url.includes('/export/')) {
             event.preventDefault();
-            console.log(`Lien de fichier intercepté -> Ouverture dans Chrome : ${url}`);
-            shell.openExternal(url);
+            safeOpenExternal(url);
+            return;
+        }
+
+        // Ouvrir les domaines externes hors BayBay dans le navigateur (protege preload & session)
+        try {
+            const target = new URL(url);
+            const cloudOrigin = new URL(CLOUD_URL).origin;
+            const isLocal = target.hostname === '127.0.0.1' || target.hostname === 'localhost';
+            if (target.origin !== cloudOrigin && !isLocal) {
+                event.preventDefault();
+                safeOpenExternal(url);
+            }
+        } catch (e) {
+            event.preventDefault();
         }
     });
 
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-        shell.openExternal(url);
+        safeOpenExternal(url);
         return { action: 'deny' };
     });
 
@@ -312,7 +364,7 @@ function createMainWindow() {
     setTimeout(() => {
         minTimePassed = true;
         checkAndShow();
-    }, 2800); // 2.8 seconds minimum splash display
+    }, 900); // Affichage fluide sans blocage artificiel prolonge
 
     if (!app.isPackaged) {
         mainWindow.webContents.openDevTools();
@@ -337,7 +389,9 @@ function createSplashWindow() {
         icon: getAppIconPath(),
         webPreferences: {
             nodeIntegration: false,
-            contextIsolation: true
+            contextIsolation: true,
+            sandbox: true,
+            webSecurity: true
         }
     });
 
@@ -478,154 +532,158 @@ function checkForUpdates(callback) {
         });
     });
 
+    let fallbackTriggered = false;
+    function triggerFallback() {
+        if (fallbackTriggered) return;
+        fallbackTriggered = true;
+        checkViaWebRedirect(callback);
+    }
+
     req.on('error', (err) => {
         console.error('[Updater] Error checking for updates, trying web fallback:', err);
-        checkViaWebRedirect(callback);
+        triggerFallback();
     });
 
     req.on('timeout', () => {
         req.destroy();
         console.log('[Updater] Update check timed out, trying web fallback...');
-        checkViaWebRedirect(callback);
+        triggerFallback();
     });
 }
 
 function updateDownloadProgress(splashWindow, percent, downloadedSize, totalSize) {
     if (!splashWindow || splashWindow.isDestroyed()) return;
     const downloadedMB = (downloadedSize / (1024 * 1024)).toFixed(1);
-    const totalMB = totalSize ? (totalSize / (1024 * 1024)).toFixed(1) : "113.0";
-    console.log(`[Updater] Download progress: ${percent}% (${downloadedMB}MB/${totalMB}MB)`);
+    const totalMB = totalSize ? (totalSize / (1024 * 1024)).toFixed(1) : '?';
+    const label = JSON.stringify(`Téléchargement : ${downloadedMB} Mo / ${totalMB} Mo (${percent}%)`);
     splashWindow.webContents.executeJavaScript(`
-        let p = document.querySelector('.progress-bar');
-        if (p) {
-            p.style.animation = 'none';
-            p.style.width = '${percent}%';
-        }
-        let txt = document.querySelector('.update-txt');
-        if (!txt) {
-            let container = document.querySelector('.loading');
-            if (container) {
-                txt = document.createElement('div');
-                txt.className = 'update-txt';
-                txt.style.fontSize = '13px';
-                txt.style.color = 'var(--loading-text)';
-                txt.style.marginTop = '10px';
-                txt.style.fontWeight = '500';
-                container.appendChild(txt);
+        (function() {
+            const p = document.querySelector('.progress-bar-glow');
+            if (p) {
+                p.style.animation = 'none';
+                p.style.transform = 'none';
+                p.style.width = '${Math.min(100, Math.max(0, Number(percent) || 0))}%';
             }
-        }
-        if (txt) {
-            txt.textContent = 'Téléchargement de la mise à jour : ${downloadedMB} Mo / ${totalMB} Mo (${percent}%)';
-        }
-    `);
+            const txt = document.querySelector('.status-text');
+            if (txt) {
+                txt.textContent = ${label};
+            }
+        })();
+    `).catch(() => {});
 }
 
 function showInstallingScreen(splashWindow) {
     if (!splashWindow || splashWindow.isDestroyed()) return;
-    console.log(`[Updater] Showing installing screen...`);
     splashWindow.webContents.executeJavaScript(`
-        let p = document.querySelector('.progress-bar');
-        if (p) {
-            p.style.width = '100%';
-            p.style.animation = 'loading 1.5s ease-in-out infinite';
-        }
-        let txt = document.querySelector('.update-txt');
-        if (txt) {
-            txt.textContent = 'Installation de la mise à jour en cours...';
-        }
-    `);
+        (function() {
+            const p = document.querySelector('.progress-bar-glow');
+            if (p) {
+                p.style.width = '100%';
+                p.style.animation = 'fictive-loading 1.5s ease-in-out infinite';
+            }
+            const txt = document.querySelector('.status-text');
+            if (txt) {
+                txt.textContent = 'Installation de la mise à jour en cours...';
+            }
+        })();
+    `).catch(() => {});
 }
 
 function downloadAndInstallUpdate(downloadUrl, splashWindow) {
+    if (!isAllowedGitHubDownload(downloadUrl)) {
+        dialog.showErrorBox('Erreur de sécurité', 'URL de téléchargement non autorisée.');
+        createMainWindow();
+        return;
+    }
+
     const tempDir = app.getPath('temp');
     const fileName = 'BayBaySetupUpdate.exe';
     const filePath = path.join(tempDir, fileName);
-    console.log(`[Updater] Starting download to ${filePath}...`);
 
     try {
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
-        }
-    } catch (e) {
-        console.error('[Updater] Error deleting old update file:', e);
-    }
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    } catch (e) {}
 
     const file = fs.createWriteStream(filePath);
-    
-    function download(url) {
-        const req = https.get(url, { headers: { 'User-Agent': 'BayBay-Electron-App' } }, (response) => {
-            if (response.statusCode === 301 || response.statusCode === 302) {
-                console.log(`[Updater] Redirected to: ${response.headers.location}`);
-                download(response.headers.location);
+    let aborted = false;
+
+    function abortDownload(title, msg) {
+        if (aborted) return;
+        aborted = true;
+        try { file.destroy(); } catch (e) {}
+        try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (e) {}
+        dialog.showErrorBox(title, msg);
+        createMainWindow();
+    }
+
+    file.on('error', (err) => {
+        abortDownload('Erreur disque', `Impossible d'écrire la mise à jour: ${err.message}`);
+    });
+
+    function download(url, redirectsLeft = 5) {
+        if (!isAllowedGitHubDownload(url)) {
+            abortDownload('Erreur de sécurité', 'Redirection vers un domaine non autorisé.');
+            return;
+        }
+        const req = https.get(url, { headers: { 'User-Agent': 'BayBay-Electron-App' }, timeout: 30000 }, (response) => {
+            if (response.statusCode === 301 || response.statusCode === 302 || response.statusCode === 307 || response.statusCode === 308) {
+                response.resume();
+                if (redirectsLeft <= 0 || !response.headers.location) {
+                    abortDownload('Erreur de mise à jour', 'Trop de redirections lors du téléchargement.');
+                    return;
+                }
+                download(response.headers.location, redirectsLeft - 1);
                 return;
             }
-            
+
             if (response.statusCode !== 200) {
-                console.error(`[Updater] HTTP error during download: ${response.statusCode}`);
-                dialog.showErrorBox('Erreur de mise à jour', `Le serveur a renvoyé le statut ${response.statusCode}`);
-                createMainWindow();
+                response.resume();
+                abortDownload('Erreur de mise à jour', `Le serveur a renvoyé le statut ${response.statusCode}`);
                 return;
             }
 
             const totalSizeHeader = response.headers['content-length'];
             const totalSize = totalSizeHeader ? parseInt(totalSizeHeader, 10) : 0;
             let downloadedSize = 0;
-            console.log(`[Updater] Total file size: ${(totalSize / (1024 * 1024)).toFixed(2)} MB`);
+            let lastUiUpdate = 0;
 
             response.on('data', (chunk) => {
                 downloadedSize += chunk.length;
-                file.write(chunk);
-                
-                let percent = 0;
-                if (totalSize && totalSize > 0) {
-                    percent = Math.round((downloadedSize / totalSize) * 100);
-                } else {
-                    const estimatedTotal = 113 * 1024 * 1024;
-                    percent = Math.min(Math.round((downloadedSize / estimatedTotal) * 100), 99);
+                const now = Date.now();
+                if (now - lastUiUpdate >= 150 || (totalSize > 0 && downloadedSize >= totalSize)) {
+                    lastUiUpdate = now;
+                    const percent = totalSize > 0 ? Math.round((downloadedSize / totalSize) * 100) : Math.min(99, Math.round((downloadedSize / (75 * 1024 * 1024)) * 100));
+                    updateDownloadProgress(splashWindow, percent, downloadedSize, totalSize);
                 }
-                updateDownloadProgress(splashWindow, percent, downloadedSize, totalSize);
             });
+
+            response.pipe(file);
 
             file.on('finish', () => {
-                console.log('[Updater] File write stream finished. Executable fully written to disk.');
+                if (aborted) return;
+                if (totalSize > 0 && downloadedSize !== totalSize) {
+                    abortDownload('Erreur de téléchargement', 'Le fichier téléchargé est incomplet.');
+                    return;
+                }
                 showInstallingScreen(splashWindow);
-
                 setTimeout(() => {
                     try {
-                        console.log('[Updater] Launching installer setup silently...');
-                        const child = spawn(filePath, ['/S'], {
-                            detached: true,
-                            stdio: 'ignore'
-                        });
-                        
+                        const child = spawn(filePath, ['/S'], { detached: true, stdio: 'ignore' });
                         child.unref();
-                        
-                        // Quit Electron after 1 second so the installer can overwrite the files
-                        setTimeout(() => {
-                            console.log('[Updater] Quitting application to let installer run...');
-                            app.quit();
-                        }, 1000);
-
+                        setTimeout(() => app.quit(), 1000);
                     } catch (e) {
-                        console.error('[Updater] Error spawning installer:', e);
-                        dialog.showErrorBox('Erreur de lancement', `Impossible de lancer l'installateur: ${e.message}`);
-                        createMainWindow();
+                        abortDownload('Erreur de lancement', `Impossible de lancer l'installateur: ${e.message}`);
                     }
-                }, 1000);
-            });
-
-            response.on('end', () => {
-                file.end();
-                console.log('[Updater] Response download finished.');
+                }, 800);
             });
         });
 
+        req.on('timeout', () => {
+            req.destroy(new Error('Délai de téléchargement dépassé'));
+        });
+
         req.on('error', (err) => {
-            file.end();
-            try { fs.unlinkSync(filePath); } catch (e) {}
-            console.error('[Updater] Network error during download:', err);
-            dialog.showErrorBox('Erreur de téléchargement', `Impossible de télécharger la mise à jour: ${err.message}`);
-            createMainWindow();
+            abortDownload('Erreur de téléchargement', `Impossible de télécharger la mise à jour: ${err.message}`);
         });
     }
 
@@ -651,10 +709,10 @@ ipcMain.on('window-close', () => {
 });
 
 ipcMain.on('set-theme', (event, theme) => {
+    if (theme !== 'light' && theme !== 'dark') return;
     appTheme = theme;
     try {
         fs.writeFileSync(themeConfigPath, JSON.stringify({ theme }), 'utf8');
-        console.log(`[Main] Thème enregistré: ${theme}`);
         if (mainWindow && !mainWindow.isDestroyed()) {
             mainWindow.setBackgroundColor(theme === 'light' ? '#F2EFF6' : '#0b131a');
         }
@@ -663,24 +721,38 @@ ipcMain.on('set-theme', (event, theme) => {
     }
 });
 
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+    app.quit();
+} else {
+    app.on('second-instance', () => {
+        if (mainWindow) {
+            if (mainWindow.isMinimized()) mainWindow.restore();
+            mainWindow.focus();
+        }
+    });
+}
+
 app.whenReady().then(() => {
+    if (!gotTheLock) return;
     console.log(`Démarrage de ${APP_NAME} en mode Cloud`);
     createSplashWindow();
     
-    // Vérification des mises à jour au démarrage
+    // Vérification rapide des mises à jour au démarrage (safe JSON.stringify sur version + notes)
     setTimeout(() => {
+        let updateHandled = false;
         checkForUpdates((update) => {
+            if (updateHandled) return;
+            updateHandled = true;
             if (update && splashWindow && !splashWindow.isDestroyed()) {
-                console.log('[Updater] Update available. Showing custom modal in splash window.');
-                const notesEscaped = JSON.stringify(update.notes);
-                splashWindow.webContents.executeJavaScript(`showUpdateModal("${update.version}", ${notesEscaped})`);
+                const versionEscaped = JSON.stringify(String(update.version || ''));
+                const notesEscaped = JSON.stringify(String(update.notes || ''));
+                splashWindow.webContents.executeJavaScript(`showUpdateModal(${versionEscaped}, ${notesEscaped})`).catch(() => {});
                 
-                splashWindow.on('page-title-updated', (event, title) => {
+                splashWindow.once('page-title-updated', (event, title) => {
                     if (title === 'update-accept') {
-                        console.log('[Updater] User accepted update. Downloading...');
                         downloadAndInstallUpdate(update.downloadUrl, splashWindow);
                     } else if (title === 'update-decline') {
-                        console.log('[Updater] User declined update. Starting application...');
                         createMainWindow();
                     }
                 });
@@ -688,7 +760,7 @@ app.whenReady().then(() => {
                 createMainWindow();
             }
         });
-    }, 500);
+    }, 200);
 });
 
 ipcMain.on('frontend-ready', () => {

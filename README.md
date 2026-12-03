@@ -1,4 +1,4 @@
-# 🏠 BayBay — Gestion Locative Intelligente & Sécurisée (v4.0)
+# 🏠 BayBay - Gestion Locative Intelligente & Sécurisée (v4.0)
 
 <div align="center">
 
@@ -23,7 +23,7 @@ Disponible en **application Bureau native Windows** et en **plateforme Web SaaS 
 ## 📖 L'Histoire du Projet
 
 > *"Ce projet est né d'un besoin concret : mon oncle cherchait une solution simple, moderne et centralisée pour piloter son parc locatif et ses SCI sans dépendre d'abonnements exorbitants ou d'outils obsolètes. Étudiant en 2ème année à l'EFREI Paris, j'ai décidé de prendre en charge l'intégralité de la conception et du développement de l'architecture logicielle, assisté par l'intelligence artificielle pour garantir une expérience utilisateur fluide et une sécurité optimale."*  
-> — **Malik Bouaissi** ([mb-site.com](https://mb-site.com))
+> - **Malik Bouaissi** ([mb-site.com](https://mb-site.com))
 
 ---
 
@@ -148,7 +148,7 @@ Le fichier d'installation `Bay.Bay.Setup.4.0.exe` sera généré à la racine.
 
 ## 👤 Auteur & Crédits
 
-- **Malik Bouaissi** — *Étudiant en 2ème année à l'EFREI Paris (École d'ingénieurs du numérique)*
+- **Malik Bouaissi** - *Étudiant en 2ème année à l'EFREI Paris (École d'ingénieurs du numérique)*
   - Portfolio : [mb-site.com](https://mb-site.com)
   - GitHub : [@mlk0622](https://github.com/mlk0622)
   - Email : `contact@mb-site.com`

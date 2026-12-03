@@ -109,8 +109,8 @@
                     <dd class="text-white font-medium">{{ locataire.appartement.bien.adresse }}</dd>
                 </div>
                 <div class="flex justify-between py-2 border-b border-white/10">
-                    <dt class="text-white/70">SCI</dt>
-                    <dd class="text-white font-medium">{{ locataire.appartement.bien.sci.nom }}</dd>
+                    <dt class="text-white/70">SCI / Bailleur</dt>
+                    <dd class="text-white font-medium">{{ locataire.appartement.bien.sci.nom if locataire.appartement.bien and locataire.appartement.bien.sci else 'Propriétaire direct' }}</dd>
                 </div>
                 <div class="flex justify-between py-2">
                     <dt class="text-white/70">Dépôt de garantie</dt>
@@ -238,10 +238,10 @@
 </div>
 
 <script>
-const locataireId = {{ locataire.id }};
-const totalMensuel = {{ locataire.total_mensuel or 0 }};
-const loyerActuel = {{ locataire.loyer_actuel or 0 }};
-const chargesActuelles = {{ locataire.charges_actuelles or 0 }};
+var locataireId = {{ locataire.id }};
+var totalMensuel = {{ locataire.total_mensuel or 0 }};
+var loyerActuel = {{ locataire.loyer_actuel or 0 }};
+var chargesActuelles = {{ locataire.charges_actuelles or 0 }};
 
 function openPaiementModalForLocataire() {
     const locataireIdField = document.getElementById('paiementLocataireId');
@@ -372,7 +372,19 @@ async function deletePaiement(paiementId, periode) {
 
 
 <script>
-// Initialiser le formulaire d'ajout de versement (après que le DOM du modal soit chargé)
-document.getElementById('addPaymentForm')?.addEventListener('submit', submitAddPayment);
+// Initialiser le formulaire d'ajout de versement (direct load + navigation SPA)
+(function bindAddPaymentForm() {
+    function attach() {
+        const form = document.getElementById('addPaymentForm');
+        if (form) {
+            form.onsubmit = submitAddPayment;
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attach);
+    } else {
+        attach();
+    }
+})();
 </script>
 {% endblock %}

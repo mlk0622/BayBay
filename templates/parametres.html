@@ -106,7 +106,7 @@
             <!-- Use TLS -->
             <div class="flex items-center space-x-3">
                 <input type="checkbox" id="use_tls" name="use_tls"
-                    {{ 'checked' if config_email and config_email.use_tls else 'checked' }}
+                    {{ 'checked' if (not config_email or config_email.use_tls) else '' }}
                     class="w-5 h-5 rounded bg-white/10 border-white/20 text-purple-500 focus:ring-2 focus:ring-purple-400/50">
                 <label for="use_tls" class="text-white">Utiliser TLS (recommandé)</label>
             </div>
@@ -398,6 +398,9 @@ async function testEmailConfig() {
     }
 
     function start(event) {
+        if (canvas.width <= 1 || canvas.height <= 1) {
+            setupCanvas();
+        }
         event.preventDefault();
         const pos = getPos(event);
         drawing = true;
@@ -416,6 +419,7 @@ async function testEmailConfig() {
     }
 
     function end(event) {
+        if (!drawing) return;
         if (event) event.preventDefault();
         drawing = false;
         ctx.closePath();

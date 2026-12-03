@@ -408,14 +408,14 @@
 </div>
 
 <script>
-const locataireId = {{ locataire.id }};
-let currentEtatId = null;
+var locataireId = {{ locataire.id }};
+var currentEtatId = null;
 
-document.addEventListener('DOMContentLoaded', function() {
+(function initLocataireDetailPage() {
     const etatDateElem = document.getElementById('etatDate');
     if (etatDateElem) etatDateElem.value = new Date().toISOString().split('T')[0];
 
-    // Charger compteurs photos
+    // Charger compteurs photos (direct load + navigation SPA)
     {% for etat in etats_lieux %}
     fetch('/api/etat-lieux/{{ etat.id }}/photos').then(r=>r.json()).then(p=>{
         const elem = document.querySelector('.photos-count-{{ etat.id }}');
@@ -425,7 +425,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (elem) elem.textContent = '0';
     });
     {% endfor %}
-});
+})();
 
 async function downloadPdfFromUrl(url, filenameHint) {
     const inlineUrl = url.includes('?') ? url + '&inline=1' : url + '?inline=1';
@@ -447,18 +447,18 @@ function openLocataireAssuranceModal() { openModal('locataireAssuranceModal'); }
 function openLocataireBailModal() { openModal('locataireBailModal'); }
 
 // Données du locataire pour édition
-const locataireData = {
+var locataireData = {
     id: {{ locataire.id }},
-    nom: "{{ locataire.nom|e }}",
-    prenom: "{{ locataire.prenom|e }}",
-    email: "{{ (locataire.email or '')|e }}",
-    telephone: "{{ (locataire.telephone or '')|e }}",
-    adresse_precedente: "{{ (locataire.adresse_precedente or '')|e }}",
-    depot_garantie: "{{ locataire.depot_garantie or '' }}",
-    date_debut_bail: "{{ locataire.date_debut_bail or '' }}",
-    date_fin_bail: "{{ locataire.date_fin_bail or '' }}",
-    statut: "{{ locataire.statut.value }}",
-    appartement_id: "{{ locataire.appartement_id or '' }}"
+    nom: {{ (locataire.nom or '')|tojson }},
+    prenom: {{ (locataire.prenom or '')|tojson }},
+    email: {{ (locataire.email or '')|tojson }},
+    telephone: {{ (locataire.telephone or '')|tojson }},
+    adresse_precedente: {{ (locataire.adresse_precedente or '')|tojson }},
+    depot_garantie: {{ (locataire.depot_garantie|string if locataire.depot_garantie is not none else '')|tojson }},
+    date_debut_bail: {{ (locataire.date_debut_bail|string if locataire.date_debut_bail else '')|tojson }},
+    date_fin_bail: {{ (locataire.date_fin_bail|string if locataire.date_fin_bail else '')|tojson }},
+    statut: {{ locataire.statut.value|tojson }},
+    appartement_id: {{ (locataire.appartement_id|string if locataire.appartement_id else '')|tojson }}
 };
 
 function openEditLocataireFromDetail() {
@@ -538,15 +538,30 @@ function loadPhotos(etatId) {
             return;
         }
         empty.classList.add('hidden');
-        gallery.innerHTML = photos.map(p => `
-            <div class="relative group rounded-xl overflow-hidden">
-                <img src="${p.url}" class="w-full h-32 object-cover cursor-pointer" onclick="openLightbox('${p.url}')">
-                <button onclick="event.stopPropagation();deletePhoto(${p.id})"
-                        class="absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        `).join('');
+        gallery.innerHTML = '';
+        photos.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'relative group rounded-xl overflow-hidden';
+
+            const img = document.createElement('img');
+            img.src = p.url;
+            img.className = 'w-full h-32 object-cover cursor-pointer';
+            img.addEventListener('click', () => openLightbox(p.url));
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-label', 'Supprimer la photo');
+            btn.className = 'absolute top-2 right-2 w-6 h-6 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center';
+            btn.innerHTML = '<i class="fas fa-times"></i>';
+            btn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                deletePhoto(p.id);
+            });
+
+            card.appendChild(img);
+            card.appendChild(btn);
+            gallery.appendChild(card);
+        });
     });
 }
 
@@ -561,9 +576,9 @@ function uploadPhotos(e) {
     for (let f of e.target.files) fd.append('files', f);
 
     const xhr = new XMLHttpRequest();
-    xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable) {
-            const p = Math.round((e.loaded/e.total)*100);
+    xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+            const p = Math.round((ev.loaded/ev.total)*100);
             bar.style.width = p + '%';
             percent.textContent = p + '%';
         }
@@ -573,10 +588,21 @@ function uploadPhotos(e) {
         if (xhr.status === 200) {
             showNotification('Photos uploadées', 'success');
             loadPhotos(currentEtatId);
+        } else {
+            showNotification('Erreur lors de l\'upload des photos', 'error');
         }
         e.target.value = '';
     };
+    xhr.onerror = () => {
+        progress.classList.add('hidden');
+        showNotification('Erreur réseau lors de l\'upload des photos', 'error');
+        e.target.value = '';
+    };
     xhr.open('POST', '/api/etat-lieux/' + currentEtatId + '/photos');
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    if (csrfMeta && csrfMeta.content) {
+        xhr.setRequestHeader('X-CSRFToken', csrfMeta.content);
+    }
     xhr.send(fd);
 }
 
@@ -767,7 +793,18 @@ function deleteAssurance() {
 }
 
 function deleteBail() {
-    deleteBailById(locataireId);
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce bail ?')) return;
+    fetch('/api/locataire/' + locataireId + '/bail', {method: 'DELETE'})
+        .then(r => r.json())
+        .then(result => {
+            if (result.success) {
+                showNotification('Bail supprimé', 'success');
+                setTimeout(() => { if (window.refreshPage) window.refreshPage(); else location.reload(); }, 500);
+            } else {
+                showNotification(result.error || 'Erreur lors de la suppression', 'error');
+            }
+        })
+        .catch(() => showNotification('Erreur lors de la suppression', 'error'));
 }
 
 function deleteBailById(bailId) {

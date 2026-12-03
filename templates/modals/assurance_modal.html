@@ -40,17 +40,16 @@
 </div>
 
 <script>
-let assuranceLocataireId = null;
+var assuranceLocataireId = null;
 
 function openAssuranceModal(locataireId) {
     assuranceLocataireId = locataireId;
     document.getElementById('assuranceLocataireId').value = locataireId;
-    document.getElementById('assuranceModal').classList.remove('hidden');
-    document.getElementById('assuranceModal').classList.add('flex');
 
     // Reset form
     document.getElementById('assuranceForm').reset();
     document.getElementById('assuranceFileName').classList.add('hidden');
+    openModal('assuranceModal');
 }
 
 document.addEventListener('DOMContentLoaded', function() {

@@ -35,7 +35,7 @@
         <button onclick="openAppartModal({{ bien.id }})" class="ios-button-success text-white px-4 py-2">
             <i class="fas fa-plus mr-2"></i>Ajouter un appartement
         </button>
-        <button onclick="showDeleteModal('bien', {{ bien.id }}, '{{ bien.adresse }}')" class="ios-button-danger text-white px-4 py-2">
+        <button onclick="showDeleteModal('bien', {{ bien.id }}, {{ bien.adresse|tojson|forceescape }})" class="ios-button-danger text-white px-4 py-2">
             <i class="fas fa-trash mr-2"></i>Supprimer
         </button>
     </div>
@@ -148,7 +148,7 @@
                                 <button onclick='editAppart({{ appart.id }}, {{ appart.numero_porte|tojson }}, {{ appart.type_appartement|tojson }}, {{ (appart.surface or "")|string|tojson }}, {{ (appart.loyer_mensuel or "")|string|tojson }}, {{ (appart.nom_entreprise or "")|tojson }}, {{ appart.charges_liste|tojson }})' class="action-btn" style="background: rgba(255, 149, 0, 0.1); color: #ff9500;" title="Modifier">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button onclick="showDeleteModal('appartement', {{ appart.id }}, '{{ appart.numero_porte }}')" class="action-btn delete" title="Supprimer">
+                                <button onclick="showDeleteModal('appartement', {{ appart.id }}, {{ appart.numero_porte|tojson|forceescape }})" class="action-btn delete" title="Supprimer">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>

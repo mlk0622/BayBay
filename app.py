@@ -28,7 +28,7 @@ from models import db, User, EmailVerification, SCI, BienImmobilier, Appartement
     ProgrammationAppel, ConfigEmail, DocumentLocataire, EtatDesLieux, PhotoEtatLieux, PrefillPdfHistorique, \
     StatutPaiement, StatutLocataire, TypeEtatLieux, Garant
 
-VERSION = "4.0.5"
+VERSION = "4.0.6"
 def get_user_data_dir():
     data_dir = os.environ.get('BAYBAY_DATA_DIR')
     if data_dir:
@@ -68,9 +68,12 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1, x_
 
 @app.after_request
 def add_header(response):
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
+    if request.path.startswith('/static/'):
+        response.headers["Cache-Control"] = "public, max-age=604800"
+    else:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
     return response
 
 def _is_desktop():
@@ -78,7 +81,7 @@ def _is_desktop():
         return False
     ua = request.headers.get('User-Agent', '')
     hdr = request.headers.get('X-BayBay-Desktop', '')
-    return bool('BayBayDesktop' in ua or 'Electron' in ua or hdr == '1' or getattr(sys, 'frozen', False) or os.environ.get('BAYBAY_DESKTOP') == '1' or request.args.get('desktop') == '1')
+    return bool('BayBayDesktop' in ua or 'Electron' in ua or hdr == '1' or getattr(sys, 'frozen', False) or os.environ.get('BAYBAY_DESKTOP') == '1')
 
 @app.context_processor
 def inject_globals():
@@ -86,18 +89,23 @@ def inject_globals():
     banner_dismissed = bool(request.cookies.get('baybay_hide_download_banner') == '1') if has_request_context() else False
     return dict(app_version=VERSION, is_desktop_app=is_desktop_app, banner_dismissed=banner_dismissed)
 
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'baybay-cloud-secure-key-2026')
+_env_secret_key = os.environ.get('SECRET_KEY', '').strip()
+if not _env_secret_key:
+    _env_secret_key = secrets.token_hex(32)
+    print("[SECURITY WARNING] SECRET_KEY non definie dans .env - cle ephemere generee.")
+app.config['SECRET_KEY'] = _env_secret_key
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', f'sqlite:///{DATABASE_PATH}')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
+_secure_cookies = os.environ.get('SESSION_COOKIE_SECURE', '').strip().lower() in ('1', 'true', 'yes')
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-app.config['SESSION_COOKIE_SECURE'] = False
+app.config['SESSION_COOKIE_SECURE'] = _secure_cookies
 app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=30)
 app.config['REMEMBER_COOKIE_HTTPONLY'] = True
 app.config['REMEMBER_COOKIE_SAMESITE'] = 'Lax'
-app.config['REMEMBER_COOKIE_SECURE'] = False
+app.config['REMEMBER_COOKIE_SECURE'] = _secure_cookies
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 os.makedirs(os.path.join(app.config['UPLOAD_FOLDER'], 'assurances'), exist_ok=True)
@@ -309,11 +317,11 @@ def _ensure_garant_schema():
         from sqlalchemy import inspect
         inspector = inspect(db.engine)
         tables = inspector.get_table_names()
-        if 'garants' not in tables:
+        if 'garant' not in tables:
             db.create_all()
-            print("[SCHEMA] Table 'garants' créée avec succès.")
+            print("[SCHEMA] Table 'garant' créée avec succès.")
     except Exception as e:
-        print(f"[SCHEMA] Erreur création schéma garants: {e}")
+        print(f"[SCHEMA] Erreur création schéma garant: {e}")
 
 
 with app.app_context():
@@ -596,11 +604,11 @@ def _get_chrome_paths():
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     ]
-    # Chemin utilisateur courant (LOCALAPPDATA) — fonctionne sur toutes les machines
+    # Chemin utilisateur courant (LOCALAPPDATA) - fonctionne sur toutes les machines
     local_app = os.environ.get('LOCALAPPDATA', '')
     if local_app:
         paths.append(os.path.join(local_app, 'Google', 'Chrome', 'Application', 'chrome.exe'))
-    # Microsoft Edge (Chromium) — intégré à Windows 10/11, toujours disponible
+    # Microsoft Edge (Chromium) - intégré à Windows 10/11, toujours disponible
     paths += [
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
@@ -647,7 +655,7 @@ def _inject_a4_page(html_content):
 
 
 def _html_to_pdf_chrome(html_content, output_path):
-    """Génère un PDF via Chrome headless — rendu fidèle au template HTML."""
+    """Génère un PDF via Chrome headless - rendu fidèle au template HTML."""
     chrome = _find_chrome()
     if not chrome:
         return False, "Chrome introuvable"
@@ -705,7 +713,7 @@ def html_to_pdf_strict_weasy(html_content_rich, html_content_simple, output_path
     html_content_rich  : rendu du template HTML interactif (CSS complet)
     html_content_simple: rendu du template PDF simplifié (compatible xhtml2pdf)
     """
-    # 1) WeasyPrint — rendu parfait si GTK disponible
+    # 1) WeasyPrint - rendu parfait si GTK disponible
     try:
         from weasyprint import HTML
         HTML(string=html_content_rich).write_pdf(output_path)
@@ -714,7 +722,7 @@ def html_to_pdf_strict_weasy(html_content_rich, html_content_simple, output_path
     except Exception as e:
         print(f"[PDF][EDL] weasyprint échoué: {e}")
 
-    # 2) Chrome headless — rendu fidèle au template, sans dépendances natives
+    # 2) Chrome headless - rendu fidèle au template, sans dépendances natives
     ok, err = _html_to_pdf_chrome(html_content_rich, output_path)
     if ok:
         return True, None
@@ -972,7 +980,7 @@ body {{ margin:0; padding:0; background-color:#070b12; font-family:-apple-system
             🔒 <strong>Sécurité de votre compte :</strong> Ne partagez jamais ce code. Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email en toute sérénité.
         </div>
         <div class="footer">
-            © 2026 BayBay — Gestion Locative Sécurisée • mb-site.com
+            © 2026 BayBay - Gestion Locative Sécurisée • mb-site.com
         </div>
     </div>
 </div>
@@ -1021,7 +1029,7 @@ body {{ margin:0; padding:0; background-color:#070b12; font-family:-apple-system
             🔒 <strong>Important :</strong> Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email en toute sécurité. Votre mot de passe actuel reste inchangé.
         </div>
         <div class="footer">
-            © 2026 BayBay — Gestion Locative Sécurisée • mb-site.com
+            © 2026 BayBay - Gestion Locative Sécurisée • mb-site.com
         </div>
     </div>
 </div>
@@ -1029,47 +1037,78 @@ body {{ margin:0; padding:0; background-color:#070b12; font-family:-apple-system
 </html>"""
 
 
+def _sanitize_header_value(val):
+    return str(val or '').replace('\r', '').replace('\n', '').strip()
+
+
+def _is_safe_smtp_host(host):
+    """Bloque les adresses internes/loopback/metadata pour prevenir le SSRF via SMTP."""
+    import socket
+    import ipaddress
+    host_clean = (host or '').strip().lower()
+    if not host_clean or host_clean in ('localhost', '127.0.0.1', '::1', '0.0.0.0'):
+        return False
+    try:
+        infos = socket.getaddrinfo(host_clean, None)
+    except Exception:
+        return False
+    for info in infos:
+        ip_str = info[4][0]
+        try:
+            ip_obj = ipaddress.ip_address(ip_str)
+            if (ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local
+                    or ip_obj.is_multicast or ip_obj.is_reserved or ip_obj.is_unspecified):
+                return False
+        except ValueError:
+            return False
+    return True
+
+
 def envoyer_email(expediteur, mot_de_passe, destinataire, sujet, corps, piece_jointe=None, serveur='smtp.gmail.com',
                   port=587, use_tls=True):
     try:
+        port_int = int(port)
+        if port_int < 1 or port_int > 65535:
+            return False, "Port SMTP invalide."
+        if not _is_safe_smtp_host(serveur):
+            return False, "Serveur SMTP non autorise ou inaccessible."
+
         msg = MIMEMultipart()
-        msg['From'] = expediteur
-        msg['To'] = destinataire
-        msg['Subject'] = sujet
+        msg['From'] = _sanitize_header_value(expediteur)
+        msg['To'] = _sanitize_header_value(destinataire)
+        msg['Subject'] = _sanitize_header_value(sujet)
 
         msg.attach(MIMEText(corps, 'html'))
 
         if piece_jointe:
+            safe_name = secure_filename(os.path.basename(piece_jointe)) or 'document.pdf'
             with open(piece_jointe, 'rb') as f:
-                part = MIMEApplication(f.read(), _subtype='pdf', Name=os.path.basename(piece_jointe))
-                part['Content-Disposition'] = f'attachment; filename="{os.path.basename(piece_jointe)}"'
+                part = MIMEApplication(f.read(), _subtype='pdf', Name=safe_name)
+                part['Content-Disposition'] = f'attachment; filename="{safe_name}"'
                 msg.attach(part)
 
-        if use_tls:
-            server = smtplib.SMTP(serveur, port)
+        if port_int == 465:
+            server = smtplib.SMTP_SSL(serveur, port_int, timeout=15)
+        elif use_tls:
+            server = smtplib.SMTP(serveur, port_int, timeout=15)
             server.starttls()
-        elif int(port) == 465:
-            server = smtplib.SMTP_SSL(serveur, port)
         else:
-            server = smtplib.SMTP(serveur, port)
+            server = smtplib.SMTP(serveur, port_int, timeout=15)
 
         plain_pass = decrypt_smtp_password(mot_de_passe)
         server.login(expediteur, plain_pass)
         server.send_message(msg)
         server.quit()
         return True, "Email envoyé avec succès"
-    except smtplib.SMTPAuthenticationError as e:
-        error_msg = f"ERREUR D'AUTHENTIFICATION: {str(e)}"
-        return False, error_msg
-    except smtplib.SMTPConnectError as e:
-        error_msg = f"ERREUR DE CONNEXION: {str(e)}"
-        return False, error_msg
-    except smtplib.SMTPServerDisconnected as e:
-        error_msg = f"CONNEXION FERMÉE: {str(e)}"
-        return False, error_msg
+    except smtplib.SMTPAuthenticationError:
+        return False, "Echec d'authentification SMTP. Verifiez votre email et mot de passe d'application."
+    except smtplib.SMTPConnectError:
+        return False, "Impossible de se connecter au serveur SMTP."
+    except smtplib.SMTPServerDisconnected:
+        return False, "Connexion au serveur SMTP interrompue."
     except Exception as e:
-        error_msg = f"ERREUR GÉNÉRALE: {str(e)}"
-        return False, error_msg
+        print(f"[SMTP Error] {e}")
+        return False, "Erreur lors de l'envoi de l'email."
 
 
 def _build_email_quittance(locataire, quittance, sci=None, modele_email='standard'):
@@ -1339,7 +1378,7 @@ def _load_quittance_signature_data(quittance_id):
 def _get_smtp_cipher():
     """Génère un moteur Fernet à partir de SECRET_KEY pour le chiffrement des mots de passe SMTP."""
     from cryptography.fernet import Fernet
-    raw_key = os.environ.get('SECRET_KEY', 'baybay-cloud-secure-key-2026')
+    raw_key = app.config['SECRET_KEY']
     derived_key = base64.urlsafe_b64encode(hashlib.sha256(raw_key.encode('utf-8')).digest())
     return Fernet(derived_key)
 
@@ -1348,13 +1387,9 @@ def encrypt_smtp_password(plain_password):
     """Chiffre le mot de passe SMTP avec Fernet (AES-128-CBC + HMAC)."""
     if not plain_password:
         return ''
-    try:
-        cipher = _get_smtp_cipher()
-        encrypted_bytes = cipher.encrypt(plain_password.strip().encode('utf-8'))
-        return f"enc:{encrypted_bytes.decode('ascii')}"
-    except Exception as e:
-        print(f"[SMTP Encryption Error] {e}")
-        return plain_password
+    cipher = _get_smtp_cipher()
+    encrypted_bytes = cipher.encrypt(plain_password.strip().encode('utf-8'))
+    return f"enc:{encrypted_bytes.decode('ascii')}"
 
 
 def decrypt_smtp_password(stored_password):
@@ -1437,26 +1472,23 @@ def _scan_file_antivirus(file_bytes):
     if os.path.exists(clamd_socket):
         try:
             import socket
-            sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            sock.settimeout(5)
-            sock.connect(clamd_socket)
-            sock.sendall(b'zINSTREAM\0')
-            # Envoyer la taille du chunk puis les données
-            size = len(file_bytes)
-            sock.sendall(size.to_bytes(4, byteorder='big') + file_bytes)
-            sock.sendall(b'\0\0\0\0') # Fin du stream
-            response = sock.recv(1024).decode('utf-8', errors='ignore')
-            sock.close()
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+                sock.settimeout(5)
+                sock.connect(clamd_socket)
+                sock.sendall(b'zINSTREAM\0')
+                chunk_size = 65536
+                for offset in range(0, len(file_bytes), chunk_size):
+                    chunk = file_bytes[offset:offset + chunk_size]
+                    sock.sendall(len(chunk).to_bytes(4, byteorder='big') + chunk)
+                sock.sendall(b'\0\0\0\0')  # Fin du stream
+                response = sock.recv(1024).decode('utf-8', errors='ignore')
             if 'FOUND' in response:
                 virus_name = response.replace('stream:', '').replace('FOUND', '').strip()
                 return False, f"Menace détectée par l'antivirus ClamAV ({virus_name}). Téléversement bloqué."
-            if 'OK' in response:
-                return True, None
         except Exception as clam_err:
             print(f"[ClamAV Socket Warning] {clam_err}")
 
     # 2. Analyse heuristique approfondie anti-malware sur le flux binaire PDF
-    # Détection des payloads exécutables, macros cachées ou scripts malveillants intégrés
     malicious_patterns = [
         (b'/JavaScript', 'Script JavaScript actif non autorisé dans le document PDF.'),
         (b'/JS', 'Script exécutable interne non autorisé dans le document PDF.'),
@@ -1470,12 +1502,7 @@ def _scan_file_antivirus(file_bytes):
 
     for pattern, desc in malicious_patterns:
         if pattern in file_bytes:
-            # Vérifier si c'est une fausse alerte ou un payload
-            count = file_bytes.count(pattern)
-            if count > 0:
-                # Blocage immédiat de tout payload suspect
-                if pattern in (b'/Launch', b'This program cannot be run in DOS mode', b'MZ\x90\x00', b'eval(base64_decode'):
-                    return False, f"Signature de sécurité malveillante détectée : {desc}"
+            return False, f"Signature de sécurité malveillante détectée : {desc}"
 
     return True, None
 
@@ -1487,16 +1514,22 @@ def _save_decorative_signature_data(config_email, signature_data_url):
     if not isinstance(signature_data_url, str) or not signature_data_url.startswith('data:image/png;base64,'):
         return False, 'Format de signature décorative invalide (PNG base64 attendu).'
 
-    encoded = signature_data_url.split(',', 1)[1]
+    encoded = signature_data_url.split(',', 1)[1].strip()
+    if len(encoded) > 700_000:
+        return False, 'Signature décorative trop volumineuse (500 Ko max).'
     try:
-        base64.b64decode(encoded)
+        raw_png = base64.b64decode(encoded, validate=True)
     except Exception:
         return False, 'Signature décorative non décodable.'
+
+    if not raw_png.startswith(b'\x89PNG\r\n\x1a\n'):
+        return False, 'Signature décorative invalide (en-tête PNG requis).'
 
     if not config_email:
         return False, 'Configuration email introuvable.'
 
-    config_email.signature_data = signature_data_url
+    clean_b64 = base64.b64encode(raw_png).decode('ascii')
+    config_email.signature_data = f'data:image/png;base64,{clean_b64}'
     return True, None
 
 
@@ -1667,6 +1700,10 @@ def register():
 
         if not email or '@' not in email or '.' not in email or not _is_valid_email(email):
             flash('Veuillez entrer une adresse email valide avec un @ et un point (ex: nom@domaine.com)', 'error')
+            return render_template('register.html')
+
+        if not request.form.get('accept_cgu_rgpd'):
+            flash("Veuillez accepter les Conditions Générales d'Utilisation (CGU) et la Politique de Confidentialité pour continuer.", 'error')
             return render_template('register.html')
 
         if password != confirm_password:
@@ -1989,7 +2026,7 @@ def reset_password():
 
 
 def _verify_turnstile(response_token, remote_ip=None):
-    secret_key = os.environ.get('TURNSTILE_SECRET_KEY', '0x4AAAAAAEWViEuev_p3GgaMwS2-1qsDI4I').strip()
+    secret_key = os.environ.get('TURNSTILE_SECRET_KEY', '').strip()
     if not secret_key or not response_token:
         return False
     try:
@@ -2010,7 +2047,7 @@ def _verify_turnstile(response_token, remote_ip=None):
             return bool(data.get('success'))
     except Exception as e:
         print(f"[Turnstile Verification Error] {e}")
-        return True
+        return False
 
 
 # Dictionnaire en mémoire pour le rate-limiting des tentatives de connexion (IP + Email)
@@ -2039,6 +2076,14 @@ def _check_login_rate_limit(key, max_attempts=5, lock_minutes=15):
 def _record_login_failure(key, max_attempts=5, lock_minutes=15):
     """Enregistre un échec de connexion et bloque après max_attempts échecs consécutifs."""
     now = datetime.utcnow()
+    # Purger les entrees expirees si le dictionnaire grossit (anti fuite memoire)
+    if len(_login_attempts) > 2000:
+        expired = [k for k, (_, lu) in _login_attempts.items() if lu and now >= lu]
+        for k in expired:
+            _login_attempts.pop(k, None)
+        if len(_login_attempts) > 2000:
+            _login_attempts.clear()
+
     record = _login_attempts.get(key)
     count = (record[0] + 1) if record else 1
     
@@ -2066,9 +2111,9 @@ app.jinja_env.globals['csrf_token'] = generate_csrf_token
 @app.before_request
 def csrf_protect():
     if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
-        # Exemptions : routes publiques sans session préalable ou authentification desktop
+        # Exemptions : uniquement les routes publiques d'authentification sans session prealable
         exempt_routes = {'login', 'register', 'forgot_password', 'verify_email', 'reset_password', 'resend_verification_code'}
-        if request.endpoint in exempt_routes or _is_desktop():
+        if request.endpoint in exempt_routes:
             return
         
         # Vérification du jeton CSRF (provenant d'un formulaire POST ou d'un en-tête X-CSRFToken / X-CSRF-Token)
@@ -2076,11 +2121,10 @@ def csrf_protect():
         session_token = session.get('_csrf_token')
         
         if not session_token or not token or not secrets.compare_digest(token, session_token):
-            # Si requête API JSON, répondre en JSON 403
             if request.path.startswith('/api/') or request.is_json:
                 return jsonify({'success': False, 'error': 'Jeton de sécurité CSRF invalide ou expiré.'}), 403
             flash('Session de formulaire expirée. Veuillez recharger la page et réessayer.', 'error')
-            return redirect(request.referrer or url_for('dashboard'))
+            return redirect(url_for('dashboard'))
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -2254,12 +2298,10 @@ def get_consolidated_context(nb_mois=6):
 
         for loc in locataires_actifs:
             if loc.appartement and loc.date_debut_bail:
-                date_mois = date(a, m, 1)
-
-                if loc.date_debut_bail > date_mois:
+                if (loc.date_debut_bail.year, loc.date_debut_bail.month) > (a, m):
                     continue
 
-                if loc.date_fin_bail and loc.date_fin_bail < date_mois:
+                if loc.date_fin_bail and (loc.date_fin_bail.year, loc.date_fin_bail.month) < (a, m):
                     continue
 
                 paiement = loc.get_paiement_mois(m, a)
@@ -2390,6 +2432,32 @@ def a_propos():
     return render_template('a_propos.html', app_version=VERSION)
 
 
+@app.route('/mentions-legales')
+@app.route('/mentions_legales')
+@app.route('/legal')
+def mentions_legales():
+    return render_template('mentions_legales.html', app_version=VERSION)
+
+
+@app.route('/politique-de-confidentialite')
+@app.route('/confidentialite')
+@app.route('/privacy')
+def politique_confidentialite():
+    return render_template('politique_confidentialite.html', app_version=VERSION)
+
+
+@app.route('/cgu')
+@app.route('/conditions-generales-utilisation')
+def cgu():
+    return render_template('cgu.html', app_version=VERSION)
+
+
+@app.route('/cgv')
+@app.route('/conditions-generales-vente')
+def cgv():
+    return render_template('cgv.html', app_version=VERSION)
+
+
 @app.route('/sitemap.xml')
 def sitemap_xml():
     return send_file(os.path.join(app.static_folder, 'sitemap.xml'), mimetype='application/xml')
@@ -2486,15 +2554,9 @@ def comptes_locatifs():
 @app.route('/locataire/<int:id>')
 @login_required
 def locataire_detail(id):
-    locataire = Locataire.query.get_or_404(id)
-
-    # Ownership check
-    if locataire.appartement and locataire.appartement.bien:
-        bien = locataire.appartement.bien
-        user_scis = [s.id for s in SCI.query.filter_by(user_id=current_user.id).all()]
-        is_owner = (bien.user_id == current_user.id) or (bien.sci_id in user_scis)
-        if not is_owner:
-            abort(403)
+    locataire = _get_locataire_for_user(id, current_user.id)
+    if not locataire:
+        abort(403)
 
     etats_lieux = EtatDesLieux.query.filter_by(locataire_id=id).order_by(EtatDesLieux.date_etat.desc()).all()
     assurance = DocumentLocataire.query.filter_by(locataire_id=id, type_document='assurance').first()
@@ -2522,9 +2584,9 @@ def programmation():
     user_biens = [b.id for b in BienImmobilier.query.filter((BienImmobilier.user_id == current_user.id) | (BienImmobilier.sci_id.in_(user_scis))).all()]
     user_apparts = [a.id for a in Appartement.query.filter(Appartement.bien_id.in_(user_biens)).all()]
     locataires = Locataire.query.filter(
-        (Locataire.appartement_id.in_(user_apparts)) | (Locataire.appartement_id == None),
+        Locataire.appartement_id.in_(user_apparts),
         Locataire.statut == StatutLocataire.ACTIF
-    ).all()
+    ).all() if user_apparts else []
     config_email = ConfigEmail.query.filter_by(user_id=current_user.id).first()
     return render_template('programmation.html', programmations=programmations, locataires=locataires,
                            config_email=config_email)
@@ -2821,17 +2883,16 @@ def delete_bien(bien_id):
 
 
 def _get_locataire_for_user(locataire_id, user_id):
-    """Retourne un locataire appartenant à l'utilisateur (via SCI ou bien direct), ou None."""
+    """Retourne un locataire appartenant strictement à l'utilisateur (via SCI ou bien direct), ou None."""
     locataire = Locataire.query.get(locataire_id)
-    if not locataire:
+    if not locataire or not locataire.appartement or not locataire.appartement.bien:
         return None
-    if locataire.appartement and locataire.appartement.bien:
-        bien = locataire.appartement.bien
-        user_scis = [s.id for s in SCI.query.filter_by(user_id=user_id).all()]
-        is_owner = (bien.user_id == user_id) or (bien.sci_id in user_scis)
-        if not is_owner:
-            return None
-    return locataire
+    bien = locataire.appartement.bien
+    if bien.user_id == user_id:
+        return locataire
+    if bien.sci_id and SCI.query.filter_by(id=bien.sci_id, user_id=user_id).first():
+        return locataire
+    return None
 
 
 def _parse_appart_charges(charges_data):
@@ -2957,6 +3018,8 @@ def update_appartement(appart_id):
         appart.etage = None
         appart.nom_entreprise = None
         appart.charges_json = None
+        if 'charges' in data:
+            appart.charges = Decimal(str(data['charges'])) if data['charges'] else Decimal('0')
     elif type_effectif == 'Local Commerciale':
         appart.numero_porte = type_effectif
         appart.etage = None
@@ -2971,6 +3034,8 @@ def update_appartement(appart_id):
         appart.etage = None
         appart.nom_entreprise = None
         appart.charges_json = None
+        if 'charges' in data:
+            appart.charges = Decimal(str(data['charges'])) if data['charges'] else Decimal('0')
 
     if 'surface' in data:
         appart.surface = Decimal(str(data['surface'])) if data['surface'] else None
@@ -3643,9 +3708,10 @@ def generate_etat_lieux_avance(locataire_id):
         generated_dir = os.path.join(app.config['UPLOAD_FOLDER'], 'etats_lieux', 'generated')
         os.makedirs(generated_dir, exist_ok=True)
 
-        type_str = etat.type_etat.value.lower()
+        type_str = secure_filename(etat.type_etat.value.lower()) or 'etat'
         timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
-        filename = f"etat_lieux_{type_str}_{locataire.nom}_{locataire.prenom}_{timestamp}.pdf"
+        safe_nom = secure_filename(f"{locataire.nom}_{locataire.prenom}") or f"loc_{locataire.id}"
+        filename = f"etat_lieux_{type_str}_{safe_nom}_{timestamp}.pdf"
         filepath = os.path.join(generated_dir, filename)
 
         success, error = html_to_pdf_strict_weasy(html_rich, html_simple, filepath)
@@ -4198,7 +4264,7 @@ def pdf_quittance(quittance_id):
 @app.route('/quittance/document/<string:public_ref>/pdf')
 def pdf_quittance_public(public_ref):
     quittance = Quittance.query.filter_by(public_ref=public_ref).first_or_404()
-    pdf_path, pdf_error = _generate_quittance_pdf_file(quittance, force_regenerate=True)
+    pdf_path, pdf_error = _generate_quittance_pdf_file(quittance, force_regenerate=False)
     if pdf_path and os.path.exists(pdf_path):
         return send_file(pdf_path, mimetype='application/pdf')
 
@@ -4206,6 +4272,7 @@ def pdf_quittance_public(public_ref):
 
 
 @app.route('/api/quittance/<int:quittance_id>/verify', methods=['GET'])
+@login_required
 def verify_quittance_integrity(quittance_id):
     quittance = Quittance.query.get_or_404(quittance_id)
     _get_locataire_for_user(quittance.locataire_id, current_user.id) or abort(404)
@@ -4310,14 +4377,15 @@ def envoyer_quittance_email(quittance_id):
 
 
 @app.route('/api/quittance/<int:quittance_id>/preview-email', methods=['POST'])
+@login_required
 def preview_quittance_email(quittance_id):
     data = request.get_json(silent=True) or {}
     quittance = Quittance.query.get_or_404(quittance_id)
-    locataire = quittance.locataire
+    locataire = _get_locataire_for_user(quittance.locataire_id, current_user.id) or abort(404)
     appartement = locataire.appartement
     bien = appartement.bien if appartement else None
     sci = bien.sci if bien else None
-    config = ConfigEmail.query.filter_by(user_id=getattr(current_user, 'id', None)).first()
+    config = ConfigEmail.query.filter_by(user_id=current_user.id).first()
 
     modele_email = _normalize_modele_email(data.get('modele_email'))
     sujet, corps = _build_email_quittance(locataire, quittance, sci=sci, modele_email=modele_email)
@@ -4443,7 +4511,15 @@ def create_programmation_appel():
         locataires_ids = [int(loc_id)]
 
     if isinstance(locataires_ids, list):
-        locataires_ids_json = json.dumps(locataires_ids)
+        validated_ids = []
+        for raw_lid in locataires_ids:
+            try:
+                lid = int(raw_lid)
+            except (TypeError, ValueError):
+                continue
+            if _get_locataire_for_user(lid, current_user.id):
+                validated_ids.append(lid)
+        locataires_ids_json = json.dumps(validated_ids)
     else:
         locataires_ids_json = json.dumps([])
 
@@ -4633,11 +4709,11 @@ def send_programmation_now(prog_id):
 
 
 @app.route('/api/programmation-appel/<int:prog_id>/preview-email', methods=['POST'])
+@login_required
 def preview_programmation_email(prog_id):
-    
     data = request.get_json(silent=True) or {}
-    prog = ProgrammationAppel.query.filter_by(id=prog_id, user_id=getattr(current_user, 'id', None)).first_or_404()
-    locataires = prog.get_locataires()
+    prog = ProgrammationAppel.query.filter_by(id=prog_id, user_id=current_user.id).first_or_404()
+    locataires = [l for l in prog.get_locataires() if _get_locataire_for_user(l.id, current_user.id)]
 
     if not locataires:
         return jsonify({'success': False, 'message': 'Aucun locataire trouvé pour cette programmation'}), 400
@@ -4649,13 +4725,14 @@ def preview_programmation_email(prog_id):
     appartement = locataire.appartement
     bien = appartement.bien if appartement else None
     sci = bien.sci if bien else None
-    config = ConfigEmail.query.filter_by(user_id=getattr(current_user, 'id', None)).first()
+    config = ConfigEmail.query.filter_by(user_id=current_user.id).first()
 
     mois = prog.mois
     annee = prog.annee
     appel = AppelLoyer.query.filter_by(locataire_id=locataire.id, mois=mois, annee=annee).first()
 
     if not appel:
+        # Apercu sans mutation en base de donnees
         arrieres = locataire.get_arrieres(mois, annee)
         appel = AppelLoyer(
             locataire_id=locataire.id,
@@ -4666,8 +4743,6 @@ def preview_programmation_email(prog_id):
             arrieres=arrieres,
             date_echeance=date(annee, mois, 5)
         )
-        db.session.add(appel)
-        db.session.commit()
 
     modele_email = _normalize_modele_email(data.get('modele_email'))
     sujet, corps = _build_email_appel(locataire, appel, sci=sci, modele_email=modele_email)
@@ -4681,9 +4756,10 @@ def preview_programmation_email(prog_id):
 
 
 @app.route('/api/programmation-appel/<int:prog_id>/linked-pdf', methods=['GET'])
+@login_required
 def linked_programmation_pdf(prog_id):
-    prog = ProgrammationAppel.query.filter_by(id=prog_id, user_id=getattr(current_user, 'id', None)).first_or_404()
-    locataires = prog.get_locataires()
+    prog = ProgrammationAppel.query.filter_by(id=prog_id, user_id=current_user.id).first_or_404()
+    locataires = [l for l in prog.get_locataires() if _get_locataire_for_user(l.id, current_user.id)]
 
     if not locataires:
         return jsonify({'success': False, 'message': 'Aucun locataire trouvé pour cette programmation'}), 400
@@ -4771,14 +4847,15 @@ def envoyer_appel_email(appel_id):
 
 
 @app.route('/api/appel-loyer/<int:appel_id>/preview-email', methods=['POST'])
+@login_required
 def preview_appel_email(appel_id):
     data = request.get_json(silent=True) or {}
     appel = AppelLoyer.query.get_or_404(appel_id)
-    locataire = appel.locataire
+    locataire = _get_locataire_for_user(appel.locataire_id, current_user.id) or abort(404)
     appartement = locataire.appartement
     bien = appartement.bien if appartement else None
     sci = bien.sci if bien else None
-    config = ConfigEmail.query.filter_by(user_id=getattr(current_user, 'id', None)).first()
+    config = ConfigEmail.query.filter_by(user_id=current_user.id).first()
 
     modele_email = _normalize_modele_email(data.get('modele_email'))
     sujet, corps = _build_email_appel(locataire, appel, sci=sci, modele_email=modele_email)
@@ -4819,8 +4896,8 @@ def generate_all_appels():
                     locataire_id=loc.id,
                     mois=mois,
                     annee=annee,
-                    loyer_hc=locataire.loyer_actuel or Decimal('0.00'),
-                    charges=locataire.charges_actuelles or Decimal('0.00'),
+                    loyer_hc=loc.loyer_actuel or Decimal('0.00'),
+                    charges=loc.charges_actuelles or Decimal('0.00'),
                     arrieres=arrieres,
                     date_echeance=date(annee, mois, 5)
                 )
@@ -4861,11 +4938,12 @@ def generate_all_quittances():
 
                 if not existing:
                     quittance = Quittance(
+                        public_ref=_generate_quittance_public_ref(),
                         locataire_id=loc.id,
                         mois=mois,
                         annee=annee,
-                        loyer_hc=locataire.loyer_actuel or Decimal('0.00'),
-                        charges=locataire.charges_actuelles or Decimal('0.00'),
+                        loyer_hc=loc.loyer_actuel or Decimal('0.00'),
+                        charges=loc.charges_actuelles or Decimal('0.00'),
                         montant_paye=paiement.montant_paye,
                         date_paiement=paiement.date_paiement
                     )
@@ -4908,5 +4986,5 @@ def download_desktop_app():
 
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', port=5000)
 

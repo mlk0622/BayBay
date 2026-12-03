@@ -25,7 +25,7 @@ from urllib.error import URLError, HTTPError
 UPDATE_SERVER_URL = "https://api.github.com/repos/mlk0622/BayBay/releases/latest"
 
 # Version actuelle de l'application (fallback si BAYBAY_VERSION n'est pas defini)
-CURRENT_VERSION = "4.0.5"
+CURRENT_VERSION = "4.0.6"
 # Fichier de configuration local
 CONFIG_FILE = "update_config.json"
 
@@ -351,10 +351,21 @@ class AutoUpdater:
         self.update_status['message'] = 'Téléchargement en cours...'
 
         try:
-            # Créer un dossier temporaire pour le téléchargement
+            from urllib.parse import urlparse
+            parsed = urlparse(download_url or '')
+            allowed_hosts = (
+                'github.com',
+                'objects.githubusercontent.com',
+                'release-assets.githubusercontent.com',
+                'github-releases.githubusercontent.com',
+            )
+            host = (parsed.hostname or '').lower()
+            if parsed.scheme != 'https' or not any(host == h or host.endswith('.' + h) for h in allowed_hosts):
+                raise ValueError(f"URL de mise a jour non autorisee: {download_url}")
+
+            # Créer un dossier temporaire et un nom de fichier fixe securise (anti path traversal / batch injection)
             temp_dir = tempfile.mkdtemp(prefix='baybay_update_')
-            filename = asset_name or 'BayBay_Setup.exe'
-            setup_path = os.path.join(temp_dir, filename)
+            setup_path = os.path.join(temp_dir, 'BayBaySetup.exe')
             log_debug(f"[AutoUpdater] Chemin de telechargement: {setup_path}")
 
             headers = {'User-Agent': f'BayBay/{self.current_version}'}
@@ -400,6 +411,13 @@ class AutoUpdater:
                             downloaded_mb = downloaded / 1024 / 1024
                             self.update_status['downloaded_mb'] = round(downloaded_mb, 1)
                             self.update_status['message'] = f"Téléchargement en cours... {downloaded_mb:.1f} MB"
+
+            if total_size > 0 and downloaded != total_size:
+                try:
+                    os.remove(setup_path)
+                except OSError:
+                    pass
+                raise IOError(f"Telechargement incomplet ({downloaded}/{total_size} octets)")
 
             log_debug(f"[AutoUpdater] Telechargement termine: {setup_path}")
             log_debug(f"[AutoUpdater] Taille fichier: {os.path.getsize(setup_path)} bytes")
@@ -697,6 +715,7 @@ exit 0
             # vers du francais accentue (le .ps1 est en UTF-8 BOM, lu correctement).
             bat_lines = [
                 '@echo off',
+                'chcp 65001 >nul',
                 'setlocal',
                 f'set "STATUS_FILE={status_file}"',
                 '',
@@ -709,10 +728,9 @@ exit 0
                 'REM === Phase: closing (fermeture de l application) ===',
                 '> "%STATUS_FILE%" echo PHASE=closing',
                 '',
-                'REM === Force-close de Bay Bay (backend + Electron, arbres complets) ===',
+                'REM === Force-close de Bay Bay uniquement (ne pas tuer les autres apps Electron) ===',
                 'taskkill /F /T /IM BayBay.exe >nul 2>&1',
                 'taskkill /F /T /IM "Bay Bay.exe" >nul 2>&1',
-                'taskkill /F /T /IM electron.exe >nul 2>&1',
                 '',
                 'REM === Attendre activement que tous les processus soient morts',
                 'REM     ET que le noyau ait libere les handles fichier (3s de grace) ===',
@@ -735,7 +753,8 @@ exit 0
                 'timeout /t 2 /nobreak >nul',
                 '',
                 'REM === Relancer l application apres la mise a jour ===',
-                'set "APP_EXE=%LOCALAPPDATA%\\Programs\\Bay Bay\\Bay Bay.exe"',
+                'set "APP_EXE=%LOCALAPPDATA%\\Bay Bay\\BayBay.exe"',
+                'if not exist "%APP_EXE%" set "APP_EXE=%LOCALAPPDATA%\\Programs\\Bay Bay\\Bay Bay.exe"',
                 'if exist "%APP_EXE%" (',
                 '    start "" "%APP_EXE%"',
                 ')',
@@ -746,8 +765,8 @@ exit 0
                 'endlocal',
                 'exit',
             ]
-            # Le bat ne contient que de l'ASCII, on peut l'ecrire en UTF-8 sans risque
-            with open(update_script, 'w', encoding='ascii', errors='replace') as f:
+            # UTF-8 avec chcp 65001 pour supporter les chemins Windows accentues
+            with open(update_script, 'w', encoding='utf-8') as f:
                 f.write('\n'.join(bat_lines) + '\n')
 
             log_debug(f"[AutoUpdater] Script batch cree: {update_script}")
@@ -904,6 +923,7 @@ def check_updates_async(callback=None):
 def register_update_routes(app):
     """Enregistre les routes de mise à jour dans l'application Flask"""
     from flask import jsonify, request
+    from flask_login import login_required
 
     log_debug(f"[Flask] Enregistrement des routes de mise a jour")
     log_debug(f"[Flask] CURRENT_VERSION (fallback) = {CURRENT_VERSION}")
@@ -911,6 +931,7 @@ def register_update_routes(app):
     log_debug(f"[Flask] Fichier de log: {get_log_path()}")
 
     @app.route('/api/updates/check')
+    @login_required
     def api_check_updates():
         """API pour vérifier les mises à jour"""
         log_debug(f"[API] === /api/updates/check appele ===")
@@ -943,45 +964,31 @@ def register_update_routes(app):
         })
 
     @app.route('/api/updates/download', methods=['POST'])
+    @login_required
     def api_download_update():
-        """API pour télécharger et installer une mise à jour"""
+        """API pour télécharger et installer une mise à jour (URL resolue cote serveur uniquement)"""
         log_debug(f"[API] === /api/updates/download appele ===")
 
         updater = get_shared_updater()
+        if updater.update_status.get('downloading') or updater.update_status.get('installing'):
+            return jsonify({'success': False, 'message': 'Une mise a jour est deja en cours'}), 409
+
         updater.update_status['error'] = None
         updater.update_status['progress'] = 0
         updater.update_status['downloaded_mb'] = 0
         updater.update_status['total_mb'] = 0
         updater.update_status['message'] = 'Démarrage de la mise à jour...'
 
-        # Récupérer les infos depuis la requête (envoyées par Electron)
-        data = request.get_json() or {}
-        silent_install = data.get('silent', True)
+        data = request.get_json(silent=True) or {}
+        silent_install = bool(data.get('silent', True))
 
-        # Construire update_info à partir des données de la requête
-        # (évite un appel API GitHub en double — déjà vérifié par /check)
-        download_url = data.get('download_url')
-        asset_name = data.get('asset_name')
-        version = data.get('version')
-
-        if download_url:
-            # Electron nous a transmis les infos, pas besoin de re-vérifier
-            log_debug(f"[API] Update info recue d'Electron: version={version}")
-            update_info = {
-                'version': version,
-                'download_url': download_url,
-                'asset_name': asset_name,
-                'is_newer': True,
-                'current_version': resolve_current_version(),
-            }
-        else:
-            # Fallback: re-vérifier auprès de GitHub
-            log_debug("[API] Pas d'info Electron, re-verification GitHub...")
-            update_info = updater.check_for_updates(silent=False)
-            if not update_info or not update_info.get('is_newer'):
-                log_debug("[API] Pas de mise a jour disponible")
-                return jsonify({'success': False, 'message': 'Aucune mise a jour disponible'})
-            download_url = update_info.get('download_url')
+        # Toujours verifier la release officielle directement aupres de GitHub (ne jamais faire confiance a une URL client)
+        log_debug("[API] Resolution securisee de la release GitHub cote serveur...")
+        update_info = updater.check_for_updates(silent=False)
+        if not update_info or not update_info.get('is_newer'):
+            log_debug("[API] Pas de mise a jour disponible")
+            return jsonify({'success': False, 'message': 'Aucune mise a jour disponible'})
+        download_url = update_info.get('download_url')
 
         if not download_url:
             log_debug("[API] Pas de download_url")
@@ -1010,21 +1017,27 @@ def register_update_routes(app):
         })
 
     @app.route('/api/updates/config', methods=['GET', 'POST'])
+    @login_required
     def api_update_config():
         """API pour configurer les mises à jour automatiques"""
         updater = get_shared_updater()
 
         if request.method == 'POST':
-            data = request.get_json() or {}
+            data = request.get_json(silent=True) or {}
             if 'auto_check' in data:
                 updater.config['auto_check'] = bool(data['auto_check'])
             if 'check_interval_hours' in data:
-                updater.config['check_interval_hours'] = int(data['check_interval_hours'])
+                try:
+                    hours = int(data['check_interval_hours'])
+                    updater.config['check_interval_hours'] = max(1, min(hours, 720))
+                except (TypeError, ValueError):
+                    return jsonify({'success': False, 'message': 'Intervalle invalide'}), 400
             updater._save_config()
 
         return jsonify(updater.config)
 
     @app.route('/api/updates/status')
+    @login_required
     def api_update_status():
         """API pour obtenir le statut de la mise à jour en cours"""
         updater = get_shared_updater()

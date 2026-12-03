@@ -1,10 +1,6 @@
-import paramiko
 import sys
+from ssh_config import connect_ssh, get_ssh_settings, get_sudo_password
 
-hostname = "88.190.118.23"
-port = 33000
-username = "baybay"
-password = r"B@yb@ylesafricains*!!09"
 domain = "baybay.mb-site.com"
 
 if sys.platform == 'win32':
@@ -20,13 +16,13 @@ def safe_print(text):
     except Exception:
         print(text.encode('ascii', errors='replace').decode('ascii'))
 
-def run_ssh_commands(client, commands):
+def run_ssh_commands(client, commands, settings=None):
     for cmd in commands:
         safe_print(f"\nExécution : {cmd}")
         stdin, stdout, stderr = client.exec_command(cmd)
         
         if "sudo -S" in cmd:
-            stdin.write(password + "\n")
+            stdin.write(get_sudo_password(settings) + "\n")
             stdin.flush()
             
         exit_status = stdout.channel.recv_exit_status()
@@ -62,7 +58,7 @@ WantedBy=default.target
 
 nginx_conf = f"""server {{
     listen 33081;
-    server_name {domain} 88.190.118.23;
+    server_name {domain} {get_ssh_settings()['host']};
 
     client_max_body_size 100M;
 
@@ -105,10 +101,8 @@ nginx_conf = f"""server {{
 
 def main():
     try:
-        safe_print(f"Connexion SSH à {hostname}:{port}...")
-        client = paramiko.SSHClient()
-        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        client.connect(hostname, port=port, username=username, password=password, timeout=15)
+        safe_print("Connexion SSH par clé...")
+        client, settings = connect_ssh(timeout=15)
         safe_print("Connexion SSH établie !")
 
         sftp = client.open_sftp()
@@ -138,7 +132,7 @@ def main():
             "sudo -S systemctl status nginx --no-pager | head -n 10"
         ]
 
-        run_ssh_commands(client, commands)
+        run_ssh_commands(client, commands, settings=settings)
         client.close()
     except Exception as e:
         safe_print(f"Erreur d'exécution : {e}")

@@ -1,7 +1,10 @@
-;Bay Bay Installer Script
+﻿;Bay Bay Installer Script
+Unicode true
+SetCompressor /SOLID lzma
+
 !define APP_NAME "Bay Bay"
-!define APP_VERSION "4.0.5"
-!define APP_VERSION_WIN "4.0.5.0"
+!define APP_VERSION "4.0.6"
+!define APP_VERSION_WIN "4.0.6.0"
 !define APP_PUBLISHER "Bay Bay"
 !define APP_URL "https://github.com/mlk0622/BayBay"
 !define APP_DIR "BayBay-win32-x64"
@@ -34,25 +37,25 @@ AutoCloseWindow true
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_UNPAGE_FINISH
 
-
 !insertmacro MUI_LANGUAGE "French"
 
 VIProductVersion "${APP_VERSION_WIN}"
 VIAddVersionKey /LANG=${LANG_FRENCH} "ProductName" "${APP_NAME}"
 VIAddVersionKey /LANG=${LANG_FRENCH} "CompanyName" "${APP_PUBLISHER}"
-VIAddVersionKey /LANG=${LANG_FRENCH} "LegalCopyright" "� ${APP_PUBLISHER}"
+VIAddVersionKey /LANG=${LANG_FRENCH} "LegalCopyright" "© ${APP_PUBLISHER}"
 VIAddVersionKey /LANG=${LANG_FRENCH} "FileDescription" "${APP_NAME} Setup"
 VIAddVersionKey /LANG=${LANG_FRENCH} "FileVersion" "${APP_VERSION_WIN}"
 VIAddVersionKey /LANG=${LANG_FRENCH} "ProductVersion" "${APP_VERSION_WIN}"
 
 Section "MainSection" SEC01
   ; Terminate any running app processes to prevent file locking
-  nsExec::Exec "taskkill /F /IM BayBay.exe"
-  nsExec::Exec "taskkill /F /IM BayBay.exe.tmp"
-  Sleep 1000 ; Wait for processes to release locks
+  nsExec::Exec 'taskkill /F /T /IM BayBay.exe'
+  nsExec::Exec 'taskkill /F /T /IM "Bay Bay.exe"'
+  nsExec::Exec 'taskkill /F /T /IM BayBay.exe.tmp'
+  Sleep 1000
 
   SetOutPath "$INSTDIR"
-  SetOverwrite ifnewer
+  SetOverwrite on
   File /r "electron-app\dist-simple\${APP_DIR}\*.*"
 
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
@@ -78,11 +81,15 @@ Section -Post
   WriteRegStr HKCU "Software\Classes\AppUserModelId\com.baybay.gestionlocative" "DisplayName" "${APP_NAME}"
   WriteRegStr HKCU "Software\Classes\AppUserModelId\com.baybay.gestionlocative" "Icon" "$INSTDIR\BayBay.exe,0"
 
-  ; Run app immediately after install finishes (One-Click behavior)
+  ; Run app immediately after install finishes
   ExecShell "" "$INSTDIR\BayBay.exe"
 SectionEnd
 
 Section Uninstall
+  nsExec::Exec 'taskkill /F /T /IM BayBay.exe'
+  nsExec::Exec 'taskkill /F /T /IM "Bay Bay.exe"'
+  Sleep 800
+
   Delete "$INSTDIR\${APP_NAME}.url"
   Delete "$INSTDIR\uninstall.exe"
 
@@ -90,11 +97,12 @@ Section Uninstall
 
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
   DeleteRegKey /ifempty HKCU "Software\${APP_NAME}"
+  DeleteRegKey HKCU "Software\Classes\AppUserModelId\com.baybay.gestionlocative"
 
   Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\Site Web.lnk"
-  Delete "$SMPROGRAMS\${APP_NAME}\D�sinstaller.lnk"
+  Delete "$SMPROGRAMS\${APP_NAME}\Désinstaller.lnk"
   Delete "$DESKTOP\${APP_NAME}.lnk"
 
-  RMDir "$SMPROGRAMS\${APP_NAME}"
+  RMDir /r "$SMPROGRAMS\${APP_NAME}"
 SectionEnd

@@ -1,12 +1,8 @@
-import paramiko
 import sys
 import urllib.request
 import ssl
+from ssh_config import connect_ssh, get_sudo_password
 
-hostname = "88.190.118.23"
-port = 33000
-username = "baybay"
-password = r"B@yb@ylesafricains*!!09"
 domain = "baybay.mb-site.com"
 backend_url = "http://127.0.0.1:33081"
 
@@ -23,13 +19,13 @@ def safe_print(text):
     except Exception:
         print(text.encode('ascii', errors='replace').decode('ascii'))
 
-def run_ssh_commands(client, commands):
+def run_ssh_commands(client, commands, settings=None):
     for cmd in commands:
         safe_print(f"\nExécution : {cmd}")
         stdin, stdout, stderr = client.exec_command(cmd)
         
         if "sudo -S" in cmd:
-            stdin.write(password + "\n")
+            stdin.write(get_sudo_password(settings) + "\n")
             stdin.flush()
             
         exit_status = stdout.channel.recv_exit_status()
@@ -97,10 +93,8 @@ server {{
 
 def main():
     try:
-        safe_print(f"Connexion SSH à {hostname}:{port}...")
-        client = paramiko.SSHClient()
-        client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        client.connect(hostname, port=port, username=username, password=password, timeout=15)
+        safe_print("Connexion SSH par clé...")
+        client, settings = connect_ssh(timeout=15)
         safe_print("Connexion SSH établie !")
 
         sftp = client.open_sftp()
@@ -127,7 +121,7 @@ def main():
             "sudo -S systemctl status nginx --no-pager | head -n 15"
         ]
 
-        run_ssh_commands(client, commands)
+        run_ssh_commands(client, commands, settings=settings)
         client.close()
 
         # 5. Tester l'accès HTTPS externe public via Cloudflare SSL Flexible

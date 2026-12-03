@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="À propos de BayBay (Bay Bay) — Découvrez l'architecture hybride Cloud SaaS & Application Windows du logiciel de gestion locative immobilière conçu par Malik Bouaissi.">
+    <meta name="description" content="À propos de BayBay (Bay Bay) - Découvrez l'architecture hybride Cloud SaaS & Application Windows du logiciel de gestion locative immobilière conçu par Malik Bouaissi.">
     <meta name="keywords" content="BayBay, Bay Bay, gestion locative, logiciel gestion locative, quittance loi ALUR, gestion SCI, Malik Bouaissi, SaaS immobilier">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://baybay.mb-site.com/a-propos">
-    <title>À propos de BayBay — Logiciel SaaS de Gestion Locative Immobilière</title>
+    <title>À propos de BayBay - Logiciel SaaS de Gestion Locative Immobilière</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     
@@ -33,6 +33,7 @@
     
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}">
     
     <style>
         * {
@@ -234,15 +235,19 @@
             <div class="flex items-center gap-2.5">
                 <img src="{{ url_for('static', filename='images/door_logo.png') }}" class="w-6 h-6 object-contain" alt="BayBay Logo">
                 <span class="font-bold text-white">BayBay</span>
-                <span>— © 2026 Malik B. Tous droits réservés.</span>
+                <span>- © 2026 Malik B. Tous droits réservés.</span>
             </div>
-            <div class="flex items-center gap-4">
-                <a href="https://mb-site.com" class="hover:text-white transition-colors">mb-site</a>
-                <a href="{{ url_for('a_propos') }}" class="hover:text-white transition-colors">À propos</a>
+            <div class="flex flex-wrap items-center gap-4 text-xs">
                 <a href="{{ url_for('index') }}" class="hover:text-white transition-colors">Accueil</a>
+                <a href="{{ url_for('mentions_legales') }}" class="hover:text-white transition-colors">Mentions Légales</a>
+                <a href="{{ url_for('politique_confidentialite') }}" class="hover:text-white transition-colors">Confidentialité</a>
+                <a href="{{ url_for('cgu') }}" class="hover:text-white transition-colors">CGU</a>
+                <a href="{{ url_for('cgv') }}" class="hover:text-white transition-colors">CGV</a>
+                <button type="button" onclick="window.BayBayCookieConsent.open()" class="hover:text-white transition-colors cursor-pointer">Gestion des cookies</button>
             </div>
         </div>
     </footer>
 
+    <script src="{{ url_for('static', filename='js/cookie-consent.js') }}?v={{ app_version }}"></script>
 </body>
 </html>

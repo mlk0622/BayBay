@@ -93,7 +93,8 @@
   }
   </script>
   
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.min.css">
+  <link rel="stylesheet" href="assets/css/cookie-consent.css">
   <style>
     /* Écran d'ordinateur (Computer Monitor Mockup) */
     .pc-screen {
@@ -212,6 +213,82 @@
       background-position: 0 0, 0 0, 0 0, 0 0 !important;
       position: relative;
     }
+
+    /* Badges de stack technique */
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.5rem 0 0.75rem 0;
+    }
+    .tech-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-radius: 9999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.4;
+    }
+    .tech-tag--light {
+      background: rgba(15, 23, 42, 0.06);
+      color: #1e293b;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+    }
+    .tech-tag--secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .tech-tag--dark {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* Cartes Compétences */
+    .skill-card {
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      padding: 1.5rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .skill-card__icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(38, 47, 201, 0.09);
+      color: #262fc9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    /* Cadre scientifique pour SVG généré par C */
+    .svg-figure-frame {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 0.75rem;
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28);
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .svg-figure-frame__caption {
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+      color: #475569;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -244,11 +321,13 @@
             </a>
             <ul class="f-header__dropdown">
               <li><a href="#baybay" class="f-header__dropdown-link">BayBay (Gestion Locative)</a></li>
+              <li><a href="#foret-lumiere" class="f-header__dropdown-link">La Forêt et la Lumière (Simulation C)</a></li>
               <li><a href="#simplct" class="f-header__dropdown-link">SimplCT (Compilateur C)</a></li>
               <li><a href="#croustyrun" class="f-header__dropdown-link">CroustyRun (Éco-conception 60 FPS)</a></li>
               <li><a href="#poudelard" class="f-header__dropdown-link">Poudelard (Simulation POO)</a></li>
             </ul>
           </li>
+          <li class="f-header__item"><a href="#competences" class="f-header__link">Compétences</a></li>
           <li class="f-header__item"><a href="#contact" class="f-header__link">Contact</a></li>
         </ul>
     
@@ -297,7 +376,16 @@
       <div class="grid gap-lg items-center">
         <div class="col-5@md">
           <div class="text-component">
-            <h2 class="text-xxl font-primary color-contrast-higher">BayBay — Gestion Locative Hybride</h2>
+            <h2 class="text-xxl font-primary color-contrast-higher">BayBay - Gestion Locative Hybride</h2>
+            <div class="tech-tags">
+              <span class="tech-tag tech-tag--light">Python</span>
+              <span class="tech-tag tech-tag--light">Flask</span>
+              <span class="tech-tag tech-tag--light">Electron.js</span>
+              <span class="tech-tag tech-tag--light">SQL</span>
+              <span class="tech-tag tech-tag--light">SMTP</span>
+              <span class="tech-tag tech-tag--light">SHA-256</span>
+              <span class="tech-tag tech-tag--light">Linux / Nginx</span>
+            </div>
             <p class="color-contrast-medium">
               Suite logicielle complète d'automatisation immobilière combinant une application de bureau Windows (Electron.js + Python standalone) et une plateforme cloud SaaS hébergée sur serveur dédié.
             </p>
@@ -335,7 +423,7 @@
                 <div style="width: 36px;"></div>
               </div>
               <a href="https://baybay.mb-site.com" target="_blank" rel="noopener noreferrer" class="pc-screen__content" title="Tester le SaaS BayBay">
-                <img src="assets/img/mockup-pc.png" alt="BayBay - Interface affichée sur écran d'ordinateur">
+                <img src="assets/img/mockup-pc.webp" alt="BayBay - Interface affichée sur écran d'ordinateur" decoding="async">
               </a>
             </div>
             <!-- Pied du moniteur -->
@@ -347,19 +435,78 @@
     </div>
   </section>
 
-  <!-- ==================== BI-COLOR FEATURE: SIMPLCT & CROUSTYRUN ==================== -->
+  <!-- ==================== BI-COLOR FEATURE: PROJETS C (FORÊT & LUMIÈRE, SIMPLCT) & CARTES SOMBRES ==================== -->
   <section id="projets" class="feature-v10">
-    <!-- SimplCT: Compiler Project -->
-    <div id="simplct" class="padding-y-xl padding-top-xxl@md padding-bottom-0@md" data-theme="secondary">
+    <!-- La Forêt et la Lumière: Latest C11 Simulation & Statistics Project -->
+    <div id="foret-lumiere" class="padding-y-xl padding-top-xxl@md padding-bottom-lg@md" data-theme="secondary">
       <div class="container max-width-adaptive-lg">
         <div class="grid">
           <figure class="col-6@md reveal-fx reveal-fx--clip-x flex items-center justify-center bg-contrast-lower bg-opacity-20% padding-md">
-            <img class="block max-width-100% object-contain" style="max-height: 380px;" src="assets/img/C.png" alt="SimplCT Compiler C">
+            <div class="svg-figure-frame">
+              <img class="block width-100% max-width-100% object-contain" style="max-height: 360px;" src="assets/img/arbre-foret-lumiere.svg" alt="Arbre généré en SVG par le simulateur C La Forêt et la Lumière" loading="lazy" decoding="async">
+              <span class="svg-figure-frame__caption">Sortie réelle de drawSvg() - output/arbre.svg</span>
+            </div>
           </figure>
-  
+
           <div class="bg-contrast-lower bg-opacity-50% col-6@md">
             <div class="text-component text-space-y-md height-100% flex flex-column padding-md padding-lg@md">
-              <h3 class="text-xl text-xxl@md font-primary">SimplCT — Compilateur C Complet</h3>
+              <div>
+                <span class="inline-block text-xs font-semibold padding-y-xxxs padding-x-xs radius-full" style="background: rgba(16, 185, 129, 0.18); color: #d1fae5; border: 1px solid rgba(52, 211, 153, 0.35); letter-spacing: 0.03em;">
+                  Dernier projet · C11 &amp; CMake
+                </span>
+              </div>
+              <h3 class="text-xl text-xxl@md font-primary">La Forêt et la Lumière - Simulateur d'Écosystème en C</h3>
+              <div class="tech-tags">
+                <span class="tech-tag tech-tag--secondary">C11</span>
+                <span class="tech-tag tech-tag--secondary">CMake</span>
+                <span class="tech-tag tech-tag--secondary">Arbres n-aires &amp; FIFO</span>
+                <span class="tech-tag tech-tag--secondary">Grille 2D toroïdale</span>
+                <span class="tech-tag tech-tag--secondary">SVG</span>
+                <span class="tech-tag tech-tag--secondary">Statistiques / CSV</span>
+              </div>
+              <p class="text-sm color-contrast-medium">
+                <strong>Par Hazem Abdelrasoul, Malik Bouaissi &amp; Malak Chaibi</strong> · EFREI Paris (TI301)
+              </p>
+              <p>
+                Moteur de simulation stochastique en langage C11 modélisant la croissance saisonnière d'arbres en compétition pour la lumière solaire, complété par des campagnes statistiques à grande échelle.
+              </p>
+              <ul class="text-sm color-contrast-medium list list--bullet">
+                <li><strong>Structures dynamiques &amp; sérialisation :</strong> Arbres n-aires (<code>t_rameau</code>), file FIFO de croissance saison par saison, sauvegarde/relecture par parcours en largeur et rendu SVG animé.</li>
+                <li><strong>Modèle physique de lumière :</strong> Grilles 2D toroïdales (<code>HMAX × C</code>) calculant l'occupation et l'atténuation lumineuse colonne par colonne, dictant la poussée probabiliste des bourgeons.</li>
+                <li><strong>Campagnes &amp; statistiques :</strong> Simulation automatisée jusqu'à 400 forêts (20 000 arbres), export CSV, calcul de moyenne, médiane, quartiles, asymétrie et histogrammes SVG mettant en évidence la distribution bimodale des cimes.</li>
+              </ul>
+              <div class="margin-top-auto pt-sm flex flex-wrap gap-xs items-center">
+                <a href="https://github.com/mlk0622/TI301_projet_SC1_hazem_malik_malak" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm" style="box-shadow: none !important; filter: none !important;">
+                  Voir sur GitHub &rarr;
+                </a>
+                <a href="assets/img/arbre-animation.svg" target="_blank" rel="noopener noreferrer" class="btn btn--subtle btn--sm">
+                  Voir l'animation SVG
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SimplCT: Compiler Project -->
+    <div id="simplct" class="padding-y-xl padding-top-md@md padding-bottom-0@md" data-theme="secondary">
+      <div class="container max-width-adaptive-lg">
+        <div class="grid">
+          <figure class="col-6@md order-2@md reveal-fx reveal-fx--clip-x flex items-center justify-center bg-contrast-lower bg-opacity-20% padding-md">
+            <img class="block max-width-100% object-contain" style="max-height: 380px;" src="assets/img/C.png" alt="SimplCT Compiler C" loading="lazy" decoding="async">
+          </figure>
+  
+          <div class="bg-contrast-lower bg-opacity-50% col-6@md order-1@md">
+            <div class="text-component text-space-y-md height-100% flex flex-column padding-md padding-lg@md">
+              <h3 class="text-xl text-xxl@md font-primary">SimplCT - Compilateur C Complet</h3>
+              <div class="tech-tags">
+                <span class="tech-tag tech-tag--secondary">Langage C</span>
+                <span class="tech-tag tech-tag--secondary">Lexer / Parser</span>
+                <span class="tech-tag tech-tag--secondary">AST</span>
+                <span class="tech-tag tech-tag--secondary">Typage statique</span>
+                <span class="tech-tag tech-tag--secondary">Valgrind</span>
+              </div>
               <p class="text-sm color-contrast-medium">
                 <strong>Par Mohammed Belfar & Malik Bouaissi</strong>
               </p>
@@ -390,10 +537,17 @@
           <div id="croustyrun" class="col-6@md flex flex-column">
             <div class="bg-contrast-lower bg-opacity-10% radius-md overflow-hidden flex flex-column height-100% border border-contrast-higher border-opacity-10%">
               <figure class="aspect-ratio-16:9 overflow-hidden">
-                <img class="block width-100% height-100% object-cover" src="assets/img/croustyrun.png" alt="CroustyRun Eco-Game">
+                <img class="block width-100% height-100% object-cover" src="assets/img/croustyrun.webp" alt="CroustyRun Eco-Game" loading="lazy" decoding="async">
               </figure>
               <div class="padding-md padding-lg@md flex flex-column flex-grow">
-                <h3 class="text-xl font-primary color-contrast-higher margin-bottom-xxs">CroustyRun — Jeu Éco-conçu 60 FPS</h3>
+                <h3 class="text-xl font-primary color-contrast-higher margin-bottom-xxs">CroustyRun - Jeu Éco-conçu 60 FPS</h3>
+                <div class="tech-tags">
+                  <span class="tech-tag tech-tag--dark">Python</span>
+                  <span class="tech-tag tech-tag--dark">60 FPS</span>
+                  <span class="tech-tag tech-tag--dark">CodeCarbon</span>
+                  <span class="tech-tag tech-tag--dark">Éco-conception</span>
+                  <span class="tech-tag tech-tag--dark">Pixel-Art</span>
+                </div>
                 <p class="text-xs color-contrast-medium margin-bottom-sm">
                   <strong>Par Mohammed Belfar, Malik Bouaissi, Antoine Picou & Mathis Jacques--Llorens</strong>
                 </p>
@@ -418,10 +572,15 @@
           <div id="poudelard" class="col-6@md flex flex-column">
             <div class="bg-contrast-lower bg-opacity-10% radius-md overflow-hidden flex flex-column height-100% border border-contrast-higher border-opacity-10%">
               <figure class="aspect-ratio-16:9 overflow-hidden flex items-center justify-center bg-contrast-lower bg-opacity-20%">
-                <img class="block max-width-100% height-100% object-contain padding-xs" src="assets/img/poudelard.png" alt="Poudelard Simulation">
+                <img class="block max-width-100% height-100% object-contain padding-xs" src="assets/img/poudelard.png" alt="Poudelard Simulation" loading="lazy" decoding="async">
               </figure>
               <div class="padding-md padding-lg@md flex flex-column flex-grow">
-                <h3 class="text-xl font-primary color-contrast-higher margin-bottom-xxs">Poudelard — Simulation POO Déterministe</h3>
+                <h3 class="text-xl font-primary color-contrast-higher margin-bottom-xxs">Poudelard - Simulation POO Déterministe</h3>
+                <div class="tech-tags">
+                  <span class="tech-tag tech-tag--dark">POO</span>
+                  <span class="tech-tag tech-tag--dark">Simulation déterministe</span>
+                  <span class="tech-tag tech-tag--dark">Architecture modulaire</span>
+                </div>
                 <p class="text-xs color-contrast-medium margin-bottom-sm">
                   <strong>Par Mohammed Belfar & Malik Bouaissi</strong>
                 </p>
@@ -439,6 +598,79 @@
                   </a>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== COMPÉTENCES & PARCOURS ==================== -->
+  <section id="competences" class="position-relative z-index-1 padding-y-xxl bg-white" data-theme="default" style="background-color: #ffffff; color: #1e293b;">
+    <div class="container max-width-adaptive-lg">
+      <div class="text-component text-center max-width-sm margin-x-auto margin-bottom-xl">
+        <h2 class="text-xxl font-primary color-contrast-higher">Compétences &amp; Parcours</h2>
+        <p class="color-contrast-medium">
+          Élève-ingénieur en 2ème année de prépa intégrée à l'<strong>EFREI Paris</strong> (Promo 2030), orienté ingénierie logicielle, programmation système et architecture web.
+        </p>
+      </div>
+
+      <div class="grid gap-md">
+        <div class="col-4@md">
+          <div class="skill-card">
+            <div class="skill-card__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <h3 class="text-lg font-bold color-contrast-higher margin-bottom-xs">Systèmes, C &amp; Algorithmes</h3>
+            <p class="text-sm color-contrast-medium margin-bottom-sm">
+              Conception de programmes performants, gestion mémoire manuelle et structures de données complexes.
+            </p>
+            <div class="tech-tags margin-top-auto">
+              <span class="tech-tag tech-tag--light">C / C11</span>
+              <span class="tech-tag tech-tag--light">CMake</span>
+              <span class="tech-tag tech-tag--light">Compilateurs</span>
+              <span class="tech-tag tech-tag--light">Arbres &amp; Graphes</span>
+              <span class="tech-tag tech-tag--light">Valgrind</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-4@md">
+          <div class="skill-card">
+            <div class="skill-card__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h3 class="text-lg font-bold color-contrast-higher margin-bottom-xs">Logiciels, SaaS &amp; Web</h3>
+            <p class="text-sm color-contrast-medium margin-bottom-sm">
+              Applications desktop hybrides, plateformes SaaS complètes, automatisation métier et génération de documents.
+            </p>
+            <div class="tech-tags margin-top-auto">
+              <span class="tech-tag tech-tag--light">Python</span>
+              <span class="tech-tag tech-tag--light">Flask</span>
+              <span class="tech-tag tech-tag--light">Electron.js</span>
+              <span class="tech-tag tech-tag--light">HTML / CSS / JS</span>
+              <span class="tech-tag tech-tag--light">SQL</span>
+              <span class="tech-tag tech-tag--light">PDF / SVG</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-4@md">
+          <div class="skill-card">
+            <div class="skill-card__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+            </div>
+            <h3 class="text-lg font-bold color-contrast-higher margin-bottom-xs">Infrastructure &amp; Qualité</h3>
+            <p class="text-sm color-contrast-medium margin-bottom-sm">
+              Hébergement auto-géré sur serveur dédié, mise en production sécurisée et éco-conception mesurée.
+            </p>
+            <div class="tech-tags margin-top-auto">
+              <span class="tech-tag tech-tag--light">Linux</span>
+              <span class="tech-tag tech-tag--light">Nginx</span>
+              <span class="tech-tag tech-tag--light">Cloudflare</span>
+              <span class="tech-tag tech-tag--light">Git / GitHub</span>
+              <span class="tech-tag tech-tag--light">SHA-256 / SMTP</span>
+              <span class="tech-tag tech-tag--light">CodeCarbon</span>
             </div>
           </div>
         </div>
@@ -469,6 +701,11 @@
           Accéder à BayBay SaaS
         </a>
       </div>
+
+      <!-- Information RGPD Contact -->
+      <p class="text-xs color-contrast-medium opacity-80% margin-top-md max-width-xs margin-x-auto line-height-md">
+        🔒 Vos échanges électroniques sont strictement traités pour répondre à vos demandes professionnelles. Conformément au RGPD, vous disposez d'un droit d'accès et de rectification via <a href="mailto:contact@mb-site.com" class="color-primary">contact@mb-site.com</a>. Plus de détails dans notre <a href="politique-de-confidentialite.html" class="color-primary">Politique de Confidentialité</a>.
+      </p>
     </div>
 
     <!-- Background decoration -->
@@ -506,18 +743,21 @@
               <ul class="grid gap-xs text-sm">
                 <li><a href="https://baybay.mb-site.com" target="_blank" rel="noopener noreferrer" class="main-footer__link">BayBay (SaaS)</a></li>
                 <li><a href="https://github.com/mlk0622/BayBay" target="_blank" rel="noopener noreferrer" class="main-footer__link">BayBay (GitHub)</a></li>
+                <li><a href="https://github.com/mlk0622/TI301_projet_SC1_hazem_malik_malak" target="_blank" rel="noopener noreferrer" class="main-footer__link">La Forêt et la Lumière (C)</a></li>
                 <li><a href="https://github.com/wassity/simplCT" target="_blank" rel="noopener noreferrer" class="main-footer__link">SimplCT (Compilateur C)</a></li>
-                <li><a href="https://croustyrun.supercraft.tech" target="_blank" rel="noopener noreferrer" class="main-footer__link">CroustyRun (Éco-jeu)</a></li>
+                <li><a href="https://github.com/SuperCraft3M/CroustyRun" target="_blank" rel="noopener noreferrer" class="main-footer__link">CroustyRun (Éco-jeu)</a></li>
                 <li><a href="https://github.com/wassity/poudelard-belfar-bouaissi-sc1" target="_blank" rel="noopener noreferrer" class="main-footer__link">Poudelard (Simulation)</a></li>
               </ul>
             </li>
   
             <li class="col-4@xs">
-              <h4 class="margin-bottom-sm text-sm font-bold">Navigation</h4>
+              <h4 class="margin-bottom-sm text-sm font-bold">Conformité Légale</h4>
               <ul class="grid gap-xs text-sm">
-                <li><a href="#hero" class="main-footer__link">Accueil</a></li>
-                <li><a href="#projets" class="main-footer__link">Réalisations</a></li>
-                <li><a href="#contact" class="main-footer__link">Contact</a></li>
+                <li><a href="mentions-legales.html" class="main-footer__link">Mentions Légales</a></li>
+                <li><a href="politique-de-confidentialite.html" class="main-footer__link">Confidentialité (RGPD)</a></li>
+                <li><a href="cgu.html" class="main-footer__link">CGU</a></li>
+                <li><a href="cgv.html" class="main-footer__link">CGV</a></li>
+                <li><button type="button" onclick="window.MBCookieConsent.open()" class="main-footer__link reset text-left cursor-pointer">Gestion des cookies</button></li>
               </ul>
             </li>
   
@@ -526,7 +766,7 @@
               <ul class="grid gap-xs text-sm">
                 <li><a href="https://github.com/mlk0622" target="_blank" rel="noopener noreferrer" class="main-footer__link">GitHub @mlk0622</a></li>
                 <li><a href="https://www.efrei.fr" target="_blank" rel="noopener noreferrer" class="main-footer__link">EFREI Paris</a></li>
-                <li><a href="mailto:contact@mb-site.com" class="main-footer__link">Email Direct</a></li>
+                <li><a href="mailto:contact@mb-site.com" class="main-footer__link">contact@mb-site.com</a></li>
               </ul>
             </li>
           </ul>
@@ -542,6 +782,9 @@
         </div>
   
         <div class="flex items-center gap-xs">
+          <button type="button" onclick="window.MBCookieConsent.open()" class="btn btn--subtle btn--xs inline-flex items-center gap-xxxs margin-right-xs">
+            <svg class="icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1L2 3.5v4c0 3.6 2.5 6.8 6 7.5 3.5-.7 6-3.9 6-7.5v-4L8 1z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Gestion des cookies</span>
+          </button>
           <a href="https://github.com/mlk0622" target="_blank" rel="noopener noreferrer" class="main-footer__social" aria-label="GitHub">
             <svg class="icon block" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="currentColor"/></svg>
           </a>
@@ -550,6 +793,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/scripts.js"></script>
+  <script src="assets/js/scripts.min.js"></script>
+  <script src="assets/js/cookie-consent.js"></script>
 </body>
 </html>
