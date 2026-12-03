@@ -10,7 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-ui2">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-ui2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-cc2">
     <style>
         .rich-editor-shell {
             border: 1px solid var(--editor-border);
@@ -1396,6 +1396,6 @@
             });
         })();
     </script>
-    <script src="{{ url_for('static', filename='js/cookie-consent.js') }}?v={{ app_version }}"></script>
+    <script src="{{ url_for('static', filename='js/cookie-consent.js') }}?v={{ app_version }}-cc2"></script>
 </body>
 </html>

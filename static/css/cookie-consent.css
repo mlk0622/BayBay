@@ -1,18 +1,19 @@
 /* ==========================================================================
-   Bandeau & Modal Cookies Conforme CNIL - Design Natif BayBay (baybay.mb-site.com)
+   Bandeau & Modal Cookies Discret (Conforme CNIL) - Theme Liquid Glass BayBay
    ========================================================================== */
 
 .bb-cc-banner-wrapper {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 1rem;
+  right: 1rem;
+  left: auto;
   z-index: 80000;
-  padding: 1rem;
-  display: flex;
-  justify-content: center;
+  padding: 0;
+  max-width: calc(100vw - 2rem);
+  width: 380px;
+  background: transparent !important;
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.25s ease;
 }
 
 body.is-desktop-app .bb-cc-banner-wrapper,
@@ -22,43 +23,28 @@ body.has-electron-titlebar .bb-cc-banner-wrapper {
 
 .bb-cc-banner-wrapper.bb-cc-hidden {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(14px);
   pointer-events: none;
   visibility: hidden;
 }
 
 .bb-cc-banner {
   pointer-events: auto;
-  max-width: 64rem;
   width: 100%;
-  background-color: #050b11;
-  background-image:
-    radial-gradient(ellipse 80% 60% at 50% -12%, rgba(16, 185, 129, 0.25), transparent 70%),
-    radial-gradient(ellipse 55% 50% at 85% 18%, rgba(37, 99, 235, 0.22), transparent 60%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.86) 0%, rgba(15, 23, 42, 0.94) 100%);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
-  padding: 1.5rem 2rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  padding: 0.95rem 1.1rem;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: #f8fafc;
 }
 
 .bb-cc-banner__grid {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-}
-
-@media (min-width: 64rem) {
-  .bb-cc-banner__grid {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
+  gap: 0.75rem;
 }
 
 .bb-cc-banner__content {
@@ -68,116 +54,128 @@ body.has-electron-titlebar .bb-cc-banner-wrapper {
 .bb-cc-banner__header {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 0.4rem;
+  gap: 0.45rem;
+  margin-bottom: 0.3rem;
 }
 
 .bb-cc-banner__badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(16, 185, 129, 0.18);
-  border: 1px solid rgba(52, 211, 153, 0.45);
-  color: #34d399;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #c4b5fd;
   flex-shrink: 0;
+}
+
+.bb-cc-banner__badge svg {
+  width: 12px;
+  height: 12px;
 }
 
 .bb-cc-banner__title {
   margin: 0;
-  font-family: 'Playfair Display', -apple-system, BlinkMacSystemFont, 'Inter', serif;
-  font-size: 1.25rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  font-size: 0.85rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: #ffffff;
 }
 
 .bb-cc-banner__desc {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: #94a3b8;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
+  font-size: 0.76rem;
+  line-height: 1.48;
+  color: rgba(226, 232, 240, 0.78);
 }
 
 .bb-cc-banner__desc a {
-  color: #34d399;
+  color: #c4b5fd;
   text-decoration: underline;
   text-underline-offset: 2px;
-  font-weight: 600;
+  font-weight: 500;
+  transition: color 0.15s ease;
 }
 
 .bb-cc-banner__desc a:hover {
-  color: #6ee7b7;
+  color: #ddd6fe;
 }
 
-/* 3 boutons au même niveau visuel (Exigence CNIL) */
+/* 3 boutons au meme niveau visuel (Exigence CNIL) */
 .bb-cc-banner__actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.65rem;
-  flex-shrink: 0;
-}
-
-@media (max-width: 48rem) {
-  .bb-cc-banner__actions {
-    grid-template-columns: 1fr;
-  }
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .bb-cc-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1.15rem;
-  border-radius: 10px;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.85rem;
+  flex: 1;
+  padding: 0.44rem 0.65rem;
+  border-radius: 9999px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
+  font-size: 0.74rem;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
   white-space: nowrap;
   border: 1px solid transparent;
 }
 
 .bb-cc-btn--primary {
-  background: hsl(237, 96%, 62%);
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
   color: #ffffff;
-  border-color: hsl(237, 96%, 67%);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28);
 }
 
 .bb-cc-btn--primary:hover {
-  background: hsl(237, 96%, 67%);
+  filter: brightness(1.1);
 }
 
 .bb-cc-btn--subtle {
-  background: hsl(203, 18%, 17%);
-  color: #ffffff;
-  border-color: hsl(208, 12%, 28%);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(248, 250, 252, 0.92);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .bb-cc-btn--subtle:hover {
-  background: hsl(204, 15%, 22%);
-  border-color: hsl(208, 12%, 38%);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 
-/* --- MODAL DE PERSONNALISATION (2ème niveau) --- */
+@media (max-width: 30rem) {
+  .bb-cc-banner-wrapper {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* --- MODAL DE PERSONNALISATION (2eme niveau) --- */
 .bb-cc-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1000000;
-  background: rgba(5, 11, 17, 0.82);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(9, 13, 22, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
 }
 
 .bb-cc-modal-backdrop.bb-cc-hidden {
@@ -187,101 +185,97 @@ body.has-electron-titlebar .bb-cc-banner-wrapper {
 }
 
 .bb-cc-modal {
-  background-color: #050b11;
-  background-image:
-    radial-gradient(ellipse 80% 60% at 50% -12%, rgba(16, 185, 129, 0.22), transparent 70%),
-    radial-gradient(ellipse 55% 50% at 85% 18%, rgba(37, 99, 235, 0.20), transparent 60%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
-  max-width: 42rem;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.94) 0%, rgba(15, 23, 42, 0.98) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  max-width: 34rem;
   width: 100%;
-  max-height: 90vh;
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: #f8fafc;
   overflow: hidden;
 }
 
 .bb-cc-modal__header {
-  padding: 1.25rem 1.75rem;
+  padding: 1rem 1.35rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .bb-cc-modal__title {
   margin: 0;
-  font-family: 'Playfair Display', -apple-system, BlinkMacSystemFont, 'Inter', serif;
-  font-size: 1.35rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  font-size: 1rem;
   font-weight: 700;
   color: #ffffff;
 }
 
 .bb-cc-modal__close {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: hsl(203, 18%, 17%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #cbd5e1;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.18s ease;
 }
 
 .bb-cc-modal__close:hover {
-  background: hsl(204, 15%, 24%);
+  background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
 
 .bb-cc-modal__body {
-  padding: 1.5rem 1.75rem;
+  padding: 1.1rem 1.35rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .bb-cc-modal__intro {
-  margin: 0 0 0.25rem 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: #94a3b8;
+  margin: 0 0 0.15rem 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(203, 213, 225, 0.82);
 }
 
 .bb-cc-category {
-  background: rgba(30, 41, 59, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 1.15rem 1.25rem;
-  transition: border-color 0.2s ease;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  transition: border-color 0.18s ease;
 }
 
 .bb-cc-category:hover {
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .bb-cc-category__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.4rem;
+  gap: 0.75rem;
+  margin-bottom: 0.3rem;
 }
 
 .bb-cc-category__title-group {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
@@ -289,48 +283,49 @@ body.has-electron-titlebar .bb-cc-banner-wrapper {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: hsl(237, 96%, 62%);
-  color: #ffffff;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.7rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: rgba(139, 92, 246, 0.22);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #ddd6fe;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  font-size: 0.65rem;
   font-weight: 700;
 }
 
 .bb-cc-category__title {
   margin: 0;
-  font-family: 'Playfair Display', -apple-system, BlinkMacSystemFont, 'Inter', serif;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: #ffffff;
 }
 
 .bb-cc-badge-active {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.15rem 0.6rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.12rem 0.5rem;
   border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(6, 182, 212, 0.18) 100%);
-  color: #34d399;
-  border: 1px solid #34d399;
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.35);
 }
 
 .bb-cc-category__desc {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  color: #94a3b8;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.48;
+  color: rgba(203, 213, 225, 0.72);
 }
 
 .bb-cc-switch {
   position: relative;
   display: inline-block;
-  width: 44px;
-  height: 24px;
+  width: 38px;
+  height: 22px;
   flex-shrink: 0;
 }
 
@@ -344,45 +339,51 @@ body.has-electron-titlebar .bb-cc-banner-wrapper {
   position: absolute;
   cursor: pointer;
   inset: 0;
-  background-color: hsl(203, 18%, 17%);
-  border: 1px solid hsl(208, 12%, 28%);
-  transition: 0.25s ease;
-  border-radius: 24px;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: 0.22s ease;
+  border-radius: 9999px;
 }
 
 .bb-cc-slider:before {
   position: absolute;
   content: "";
-  height: 16px;
-  width: 16px;
+  height: 14px;
+  width: 14px;
   left: 3px;
   bottom: 3px;
   background-color: #ffffff;
-  transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50%;
 }
 
 .bb-cc-switch input:checked + .bb-cc-slider {
-  background-color: hsl(237, 96%, 62%);
-  border-color: hsl(237, 96%, 67%);
+  background-color: #8b5cf6;
+  border-color: #a78bfa;
 }
 
 .bb-cc-switch input:checked + .bb-cc-slider:before {
-  transform: translateX(20px);
+  transform: translateX(16px);
 }
 
 .bb-cc-modal__footer {
-  padding: 1.15rem 1.75rem;
+  padding: 0.9rem 1.35rem;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(6, 11, 17, 0.7);
+  background: rgba(9, 13, 22, 0.45);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.65rem;
+  gap: 0.5rem;
 }
 
-@media (max-width: 36rem) {
+.bb-cc-modal__footer .bb-cc-btn {
+  flex: 0 1 auto;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 32rem) {
   .bb-cc-modal__footer {
     flex-direction: column;
   }
