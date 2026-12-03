@@ -861,6 +861,8 @@
             function loadPageViaAjax(url, clickedLink = null, forceReload = false) {
                 if (isTransitioning) return;
                 
+                const fromUrl = window.location.href;
+                const toUrl = url;
                 const fromUrlObj = new URL(fromUrl, window.location.origin);
                 const toUrlObj = new URL(toUrl, window.location.origin);
                 const pathFrom = normalizePath(fromUrlObj.pathname);
@@ -899,9 +901,9 @@
                     }
                 }
 
-                // 2. Load from DOM-preserved cache (Instant transition)
+                // 2. Load from DOM-preserved cache (Instant transition, skip if query params changed)
                 const cachedView = loadedViews[pathTo] || (pathTo === '/dashboard' ? loadedViews['/app'] : null);
-                if (!forceReload && cachedView) {
+                if (!forceReload && cachedView && !toUrlObj.search) {
                 isTransitioning = true;
                 
                 wrapper.classList.add('fade-out');
