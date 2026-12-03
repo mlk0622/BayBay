@@ -414,8 +414,13 @@ function showTab(tabName) {
         button.classList.add('border-transparent', 'text-white/70');
     });
 
-    // Afficher le contenu de l'onglet sélectionné
-    document.getElementById('content-' + tabName).classList.remove('hidden');
+    // Afficher le contenu de l'onglet sélectionné en fondu fluide
+    const targetPanel = document.getElementById('content-' + tabName);
+    if (targetPanel) {
+        targetPanel.classList.remove('hidden', 'tab-fade-in');
+        void targetPanel.offsetWidth;
+        targetPanel.classList.add('tab-fade-in');
+    }
 
     // Activer le bouton d'onglet sélectionné
     const activeButton = document.getElementById('tab-' + tabName);

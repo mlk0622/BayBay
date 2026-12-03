@@ -603,14 +603,25 @@ function deleteEtat(id) {
 function openLightbox(url) {
     document.getElementById('lightboxImg').src = url;
     const lb = document.getElementById('lightbox');
-    lb.classList.remove('hidden');
-    lb.style.display = 'flex';
+    if (!lb) return;
+    if (lb._closeTimer) { clearTimeout(lb._closeTimer); lb._closeTimer = null; }
+    lb.style.cssText = '';
+    lb.classList.remove('hidden', 'modal-visible');
+    lb.classList.add('modal-animating');
+    void lb.offsetWidth;
+    requestAnimationFrame(() => lb.classList.add('modal-visible'));
 }
 
 function closeLightbox() {
     const lb = document.getElementById('lightbox');
-    lb.classList.add('hidden');
-    lb.style.display = 'none';
+    if (!lb) return;
+    if (lb._closeTimer) clearTimeout(lb._closeTimer);
+    lb.classList.remove('modal-visible');
+    lb._closeTimer = setTimeout(() => {
+        lb.classList.remove('modal-animating');
+        lb.classList.add('hidden');
+        lb.style.display = 'none';
+    }, 220);
 }
 
 // Photo preview

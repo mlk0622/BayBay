@@ -9,8 +9,8 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-ui2">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-cc3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-fade1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-fade1">
     <style>
         .rich-editor-shell {
             border: 1px solid var(--editor-border);
@@ -122,33 +122,46 @@
             margin: 0 0 0.75rem;
         }
 
-        /* SPA iOS View transitions */
+        /* Smooth pure-fade SPA & page transitions (GPU-composited, zero jank) */
         #app-content-wrapper {
-            transition: opacity 0.2s ease-in-out;
+            transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
             opacity: 1;
+            transform: translateY(0);
+            will-change: opacity, transform;
             position: relative;
         }
         #app-content-wrapper.fade-out {
             opacity: 0;
+            transform: translateY(5px);
+            pointer-events: none;
         }
         .app-view {
             width: 100%;
             display: none !important;
-            opacity: 0;
         }
         .app-view.active {
             display: block !important;
-            opacity: 1 !important;
-            animation: ios-fade-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
-        @keyframes ios-fade-in {
+        @keyframes baybay-tab-fade {
             from {
                 opacity: 0;
-                transform: scale(0.985) translateY(4px);
+                transform: translateY(4px);
             }
             to {
                 opacity: 1;
-                transform: scale(1) translateY(0);
+                transform: translateY(0);
+            }
+        }
+        .tab-fade-in {
+            animation: baybay-tab-fade 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #app-content-wrapper,
+            .tab-fade-in,
+            [id$="Modal"],
+            [id$="Modal"] > div {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
             }
         }
     </style>
@@ -336,7 +349,7 @@
 
                 <!-- Navigation Desktop (pilulier) -->
                 <div class="hidden lg:flex items-center gap-1 relative nav-pill-container my-auto overflow-x-auto max-w-full">
-                    <div class="nav-indicator-pill" style="position: absolute; z-index: 0; border-radius: 9999px; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease; background: rgba(255, 255, 255, 0.25); border: 1.5px solid rgba(255,255,255,0.4); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); backdrop-filter: blur(16px) saturate(200%); -webkit-backdrop-filter: blur(16px) saturate(200%); pointer-events: none; opacity: 0;"></div>
+                    <div class="nav-indicator-pill" style="position: absolute; z-index: 0; border-radius: 9999px; transition: left 0.26s cubic-bezier(0.22, 1, 0.36, 1), top 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1), height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; background: rgba(255, 255, 255, 0.25); border: 1.5px solid rgba(255,255,255,0.4); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); backdrop-filter: blur(16px) saturate(200%); -webkit-backdrop-filter: blur(16px) saturate(200%); pointer-events: none; opacity: 0;"></div>
                     <a href="{{ url_for('dashboard') }}"
                        class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
                               {% if request.endpoint == 'dashboard' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
@@ -474,7 +487,7 @@
     </div>
     {% endif %}
 
-    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}-fade1"></script>
     <script>
         function emailVariable(name) {
             return String.fromCharCode(123, 123) + name + String.fromCharCode(125, 125);
@@ -847,15 +860,23 @@
                 const normalizedTarget = normalizePath(targetPath);
                 document.querySelectorAll('.app-view').forEach(v => {
                     const p = normalizePath(v.dataset.path);
+                    v.style.removeProperty('opacity');
                     if (p === normalizedTarget) {
                         v.classList.add('active');
                         v.style.setProperty('display', 'block', 'important');
-                        v.style.setProperty('opacity', '1', 'important');
                     } else {
                         v.classList.remove('active');
                         v.style.setProperty('display', 'none', 'important');
-                        v.style.setProperty('opacity', '0', 'important');
                     }
+                });
+            }
+
+            function revealWrapperSmoothly(wrapper) {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        wrapper.classList.remove('fade-out');
+                        isTransitioning = false;
+                    });
                 });
             }
 
@@ -903,7 +924,7 @@
                     }
                 }
 
-                // 2. Load from DOM-preserved cache (Instant transition, skip if query params changed)
+                // 2. Load from DOM-preserved cache (Smooth fade-out then fade-in)
                 const cachedView = loadedViews[pathTo] || (pathTo === '/dashboard' ? loadedViews['/app'] : null);
                 if (!forceReload && cachedView && !toUrlObj.search) {
                 isTransitioning = true;
@@ -922,9 +943,8 @@
                     syncMobileMenu();
                     window.scrollTo(0, 0);
                     
-                    wrapper.classList.remove('fade-out');
-                    isTransitioning = false;
-                }, 200);
+                    revealWrapperSmoothly(wrapper);
+                }, 175);
                 return;
             }
             
@@ -997,7 +1017,7 @@
                         }
                         
                         const elapsedTime = Date.now() - startTime;
-                        const remainingTime = Math.max(0, 200 - elapsedTime);
+                        const remainingTime = Math.max(0, 175 - elapsedTime);
                         
                         setTimeout(() => {
                             activateOnlyView(finalPath);
@@ -1011,8 +1031,7 @@
                             syncMobileMenu();
                             window.scrollTo(0, 0);
                             
-                            wrapper.classList.remove('fade-out');
-                            isTransitioning = false;
+                            revealWrapperSmoothly(wrapper);
                         }, remainingTime);
                     } else {
                         window.location.href = finalUrl; // Hard fallback
@@ -1117,6 +1136,15 @@
                     return;
                 }
                 if (href.startsWith('/api') || href.includes('logout') || href.includes('switch-account') || authPaths.some(p => urlObj.pathname === p || urlObj.pathname.startsWith(p))) {
+                    // Smooth fade-out before full-page navigation (login/register/logout/legal)
+                    if (!href.startsWith('/api') && urlObj.origin === window.location.origin) {
+                        const wrapper = document.getElementById('app-content-wrapper');
+                        if (wrapper) {
+                            e.preventDefault();
+                            wrapper.classList.add('fade-out');
+                            setTimeout(() => { window.location.href = link.href; }, 160);
+                        }
+                    }
                     return;
                 }
                 
@@ -1168,6 +1196,14 @@
             // Popstate (Back / Forward browser buttons)
             window.addEventListener('popstate', () => {
                 loadPageViaAjax(window.location.href);
+            });
+
+            // Restore visibility cleanly when returning via browser Back/Forward cache
+            window.addEventListener('pageshow', () => {
+                const wrapper = document.getElementById('app-content-wrapper');
+                if (wrapper) wrapper.classList.remove('fade-out');
+                document.body.classList.remove('app-loading-blur');
+                isTransitioning = false;
             });
 
             // Note: automatic cache invalidation is DISABLED to avoid unwanted navigation.

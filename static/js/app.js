@@ -46,35 +46,39 @@
 // Modal teleportation registry: original parent per modal id
 const _modalParents = {};
 
-// Modal functions
-function openModal(modalId) {
-    // 1. Close any currently open modals first
-    closeAllModals();
+// Modal functions with silky pure-fade open & close
+const MODAL_FADE_MS = 220;
 
+function _finishHideModal(modal) {
+    if (!modal) return;
+    if (modal._closeTimer) {
+        clearTimeout(modal._closeTimer);
+        modal._closeTimer = null;
+    }
+    modal.classList.remove('modal-visible', 'modal-animating', 'active-modal', 'flex');
+    modal.classList.add('hidden');
+    modal.style.cssText = 'display: none !important; visibility: hidden !important; pointer-events: none !important;';
+}
+
+function openModal(modalId) {
     const modal = typeof modalId === 'string' ? document.getElementById(modalId) : modalId;
     if (!modal) return;
 
-    // Full-page overlay styling with forced flex display
-    modal.style.cssText = [
-        'position: fixed !important',
-        'top: 0 !important',
-        'left: 0 !important',
-        'width: 100vw !important',
-        'height: 100vh !important',
-        'display: flex !important',
-        'align-items: center !important',
-        'justify-content: center !important',
-        'padding: 1.5rem !important',
-        'box-sizing: border-box !important',
-        'z-index: 99999 !important',
-        'background: rgba(0,0,0,0.75) !important',
-        'backdrop-filter: blur(16px) !important',
-        '-webkit-backdrop-filter: blur(16px) !important',
-        'visibility: visible !important',
-        'pointer-events: auto !important'
-    ].join(';');
+    // Cancel any pending fade-out on this modal
+    if (modal._closeTimer) {
+        clearTimeout(modal._closeTimer);
+        modal._closeTimer = null;
+    }
 
-    // Center the inner card (do NOT override max-width)
+    // Immediately clear any other open modals so stacked switches feel crisp
+    document.querySelectorAll('.active-modal, .modal-animating').forEach(other => {
+        if (other !== modal) _finishHideModal(other);
+    });
+
+    // Clear legacy inline display:none so CSS transition classes drive opacity smoothly
+    modal.style.cssText = '';
+
+    // Center the inner card cleanly (do NOT override max-width or CSS fade transform)
     const inner = modal.firstElementChild;
     if (inner) {
         inner.style.margin = 'auto';
@@ -85,9 +89,17 @@ function openModal(modalId) {
         inner.style.flexShrink = '0';
     }
 
-    modal.classList.remove('hidden');
-    modal.classList.add('active-modal');
+    modal.classList.remove('hidden', 'modal-visible');
+    modal.classList.add('active-modal', 'modal-animating');
     document.body.style.overflow = 'hidden';
+
+    // Force layout at opacity: 0, then trigger smooth fade-in on next frame
+    void modal.offsetWidth;
+    requestAnimationFrame(() => {
+        if (modal.classList.contains('modal-animating')) {
+            modal.classList.add('modal-visible');
+        }
+    });
 
     // Close when clicking backdrop
     modal.onclick = function(e) {
@@ -95,39 +107,50 @@ function openModal(modalId) {
     };
 }
 
-function closeModal(modalId) {
+function closeModal(modalId, immediate = false) {
     let modal = null;
     if (typeof modalId === 'string') {
         modal = document.getElementById(modalId);
     } else if (modalId && modalId.nodeType === 1) { // DOM Element
-        modal = modalId.closest('[id$="Modal"], [id$="modal"], .active-modal');
+        modal = modalId.closest('[id$="Modal"], [id$="modal"], .active-modal, .modal-animating');
     } else if (modalId && modalId.target) { // Event object
         if (modalId.preventDefault) modalId.preventDefault();
-        modal = modalId.target.closest('[id$="Modal"], [id$="modal"], .active-modal');
+        modal = modalId.target.closest('[id$="Modal"], [id$="modal"], .active-modal, .modal-animating');
     }
 
-    if (modal) {
-        modal.classList.remove('active-modal');
-        modal.classList.add('hidden');
-        modal.style.cssText = 'display: none !important; visibility: hidden !important; pointer-events: none !important;';
-    }
+    const targets = new Set();
+    if (modal) targets.add(modal);
+    document.querySelectorAll('.active-modal, .modal-animating').forEach(m => targets.add(m));
 
-    // Force hide all active modals
-    document.querySelectorAll('.active-modal').forEach(m => {
-        m.classList.remove('active-modal');
-        m.classList.add('hidden');
-        m.style.cssText = 'display: none !important; visibility: hidden !important; pointer-events: none !important;';
+    targets.forEach(m => {
+        if (immediate) {
+            _finishHideModal(m);
+            return;
+        }
+        if (m._closeTimer) clearTimeout(m._closeTimer);
+        m.classList.remove('modal-visible');
+        m._closeTimer = setTimeout(() => {
+            _finishHideModal(m);
+        }, MODAL_FADE_MS);
     });
 
-    // ALWAYS restore body scroll
+    // Restore body scroll immediately so the page feels responsive right away
     document.body.style.overflow = '';
 }
 
-function closeAllModals() {
-    document.querySelectorAll('.active-modal, [id$="Modal"], [id$="modal"]').forEach(modal => {
-        modal.classList.remove('active-modal');
-        modal.classList.add('hidden');
-        modal.style.cssText = 'display: none !important; visibility: hidden !important; pointer-events: none !important;';
+function closeAllModals(immediate = false) {
+    const modals = document.querySelectorAll('.active-modal, .modal-animating, [id$="Modal"], [id$="modal"]');
+    modals.forEach(modal => {
+        const isShown = modal.classList.contains('modal-visible') || modal.classList.contains('active-modal');
+        if (immediate || !isShown) {
+            _finishHideModal(modal);
+        } else {
+            if (modal._closeTimer) clearTimeout(modal._closeTimer);
+            modal.classList.remove('modal-visible');
+            modal._closeTimer = setTimeout(() => {
+                _finishHideModal(modal);
+            }, MODAL_FADE_MS);
+        }
     });
     document.body.style.overflow = '';
 }
@@ -199,7 +222,7 @@ function showNotification(message, type = 'info') {
         'info': 'fa-info'
     };
 
-    notification.className = `fixed top-4 right-4 z-[100] ${colors[type] || colors['info']} text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 transition-opacity duration-300 opacity-0`;
+    notification.className = `fixed top-4 right-4 z-[100005] ${colors[type] || colors['info']} text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 opacity-0 -translate-y-2`;
 
     notification.innerHTML = `
         <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
@@ -212,17 +235,19 @@ function showNotification(message, type = 'info') {
 
     document.body.appendChild(notification);
 
-    // Animate in
-    setTimeout(() => {
-        notification.classList.remove('opacity-0');
-        notification.classList.add('opacity-100');
-    }, 10);
+    // Smooth fade-in
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            notification.classList.remove('opacity-0', '-translate-y-2');
+            notification.classList.add('opacity-100', 'translate-y-0');
+        });
+    });
 
-    // Auto remove after 3 seconds
+    // Smooth fade-out after 3 seconds
     setTimeout(() => {
-        notification.classList.remove('opacity-100');
-        notification.classList.add('opacity-0');
-        setTimeout(() => notification.remove(), 300);
+        notification.classList.remove('opacity-100', 'translate-y-0');
+        notification.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => notification.remove(), 260);
     }, 3000);
 }
 
@@ -327,7 +352,7 @@ async function confirmDelete() {
 
 // Close modal when clicking outside (backdrop containers only, never modal titles/children)
 function initModalListeners() {
-    closeAllModals();
+    closeAllModals(true);
     document.querySelectorAll('[id$="Modal"]').forEach(modal => {
         modal.addEventListener('click', (e) => {
             if (e.target === modal) {
