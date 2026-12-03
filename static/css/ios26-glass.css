@@ -96,40 +96,37 @@ body.app-shell {
     overflow-x: hidden;
 }
 
-/* Liquid Blobs floating behind all content */
+/* Static ambient radial glows (zero GPU blur/invalidation cost) */
 body.app-shell::before,
 body.app-shell::after {
     content: "";
     position: fixed;
     border-radius: 9999px;
-    filter: blur(130px);
     pointer-events: none;
     z-index: -2;
 }
 
 body.app-shell::before {
-    width: 45vw;
-    height: 45vw;
-    top: -10vw;
-    right: -5vw;
-    background: radial-gradient(circle, rgba(96, 165, 250, 0.3) 0%, rgba(56, 189, 248, 0) 70%);
-    animation: float-blob-1 20s infinite ease-in-out;
+    width: 55vw;
+    height: 55vw;
+    top: -15vw;
+    right: -10vw;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.16) 0%, rgba(56, 189, 248, 0) 68%);
 }
 
 body.app-shell::after {
-    width: 40vw;
-    height: 40vw;
-    left: -10vw;
-    bottom: -5vw;
-    background: radial-gradient(circle, rgba(14, 165, 233, 0.25) 0%, rgba(129, 140, 248, 0) 70%);
-    animation: float-blob-2 18s infinite ease-in-out;
+    width: 50vw;
+    height: 50vw;
+    left: -12vw;
+    bottom: -10vw;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, rgba(129, 140, 248, 0) 68%);
 }
 
-/* Sticky frosted glass navbar */
+/* Sticky frosted glass navbar (single compositor blur layer) */
 .app-nav {
-    background: rgba(15, 23, 42, 0.75) !important;
-    backdrop-filter: blur(30px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+    background: rgba(15, 23, 42, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
     box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5) !important;
 }
@@ -154,13 +151,11 @@ body.app-shell::after {
 /* --- NAVIGATION PILLULE GLISSANTE --- */
 .app-nav .hidden.lg\:flex,
 .nav-pill-container {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
     border-radius: 9999px !important;
     padding: 4px !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2), 0 8px 32px rgba(0, 0, 0, 0.25) !important;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.22) !important;
 }
 
 .app-nav a {
@@ -186,14 +181,11 @@ body.app-shell::after {
 }
 
 .app-nav a.bg-primary {
-    background: rgba(255, 255, 255, 0.25) !important;
+    background: rgba(255, 255, 255, 0.22) !important;
     color: #ffffff !important;
     font-weight: 700 !important;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    box-shadow: inset 1px 1px 2px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 2px 1px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.3) !important;
-    backdrop-filter: blur(20px) saturate(200%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
-    animation: active-pill-slide 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    box-shadow: inset 1px 1px 2px 0 rgba(255, 255, 255, 0.5), 0 4px 14px rgba(0, 0, 0, 0.25) !important;
 }
 
 .app-nav a.bg-primary i,
@@ -201,7 +193,7 @@ body.app-shell::after {
     color: #ffffff !important;
 }
 
-/* Ice Glass Cards (Reflections & inner border shine) */
+/* Ice Glass Cards (GPU-friendly smooth glass without heavy 40px blur passes) */
 .glass-card,
 .stat-card,
 .bg-white.shadow-sm,
@@ -209,10 +201,8 @@ body.app-shell::after {
     background: var(--card-bg) !important;
     border: 1px solid var(--border-glass) !important;
     border-radius: 24px !important;
-    backdrop-filter: blur(40px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), var(--shadow-soft) !important;
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), var(--shadow-soft) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 .glass-card:hover,
@@ -278,8 +268,6 @@ body.app-shell::after {
     cursor: pointer;
     transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
 }
 
 .ios-button i,
@@ -384,8 +372,7 @@ textarea {
     color: var(--text-main) !important;
     border-radius: 14px !important;
     padding: 0.75rem 1rem !important;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    backdrop-filter: blur(5px);
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 input::placeholder,
@@ -910,9 +897,9 @@ html[data-theme="light"] body.app-shell {
 [id$="Modal"] > div,
 [id$="modal"] > div {
     border-radius: 24px !important;
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.8) 100%) !important;
-    backdrop-filter: blur(28px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.86) 0%, rgba(15, 23, 42, 0.94) 100%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
     color: #FFFFFF !important;
@@ -1489,9 +1476,7 @@ button[onclick*="close"]:not(.rounded-full):not(.w-8):not(.h-8) {
     padding: 0.5rem 1.15rem !important;
     border-radius: 12px !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-    backdrop-filter: blur(10px) !important;
-    -webkit-backdrop-filter: blur(10px) !important;
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    transition: background 0.18s ease, border-color 0.18s ease !important;
     cursor: pointer !important;
 }
 
@@ -1549,8 +1534,6 @@ button[onclick*="Preview"]:not(.ios-button):not(.action-btn) {
     border-radius: 16px !important;
     background: rgba(255, 255, 255, 0.03) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
     transition: all 0.25s ease !important;
 }
@@ -1622,13 +1605,13 @@ button[onclick*="Preview"]:not(.ios-button):not(.action-btn) {
     padding: 1.5rem !important;
     box-sizing: border-box !important;
     z-index: 99999 !important;
-    background: rgba(0, 0, 0, 0.72) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    background: rgba(6, 10, 18, 0.78) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     visibility: visible !important;
     opacity: 0 !important;
     pointer-events: none !important;
-    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: opacity 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
     will-change: opacity;
 }
 
@@ -1645,9 +1628,11 @@ button[onclick*="Preview"]:not(.ios-button):not(.action-btn) {
 [id$="modal"].modal-animating > div,
 #emailPreviewModal.modal-animating > div,
 #choixAjoutModal.modal-animating > div {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     opacity: 0 !important;
-    transform: translateY(10px) scale(0.985) !important;
-    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transform: translate3d(0, 8px, 0) !important;
+    transition: opacity 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
     will-change: opacity, transform;
 }
 
@@ -1656,7 +1641,7 @@ button[onclick*="Preview"]:not(.ios-button):not(.action-btn) {
 #emailPreviewModal.modal-animating.modal-visible > div,
 #choixAjoutModal.modal-animating.modal-visible > div {
     opacity: 1 !important;
-    transform: translateY(0) scale(1) !important;
+    transform: translate3d(0, 0, 0) !important;
 }
 
 #notification {

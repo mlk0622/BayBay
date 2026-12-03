@@ -93,9 +93,18 @@ function openModal(modalId) {
     modal.classList.add('active-modal', 'modal-animating');
     document.body.style.overflow = 'hidden';
 
-    // Commit initial opacity: 0 frame, then smoothly fade in to opacity: 1
+    // Let browser paint initial opacity: 0 on frame 1, then smoothly fade to 1 on frame 2 (with 40ms safety fallback)
     void modal.offsetWidth;
-    modal.classList.add('modal-visible');
+    let shown = false;
+    const reveal = () => {
+        if (shown) return;
+        shown = true;
+        if (modal.classList.contains('modal-animating')) {
+            modal.classList.add('modal-visible');
+        }
+    };
+    requestAnimationFrame(reveal);
+    setTimeout(reveal, 40);
 
     // Close when clicking backdrop
     modal.onclick = function(e) {

@@ -9,8 +9,8 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-fade2">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-fade2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-fade3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-fade3">
     <style>
         .rich-editor-shell {
             border: 1px solid var(--editor-border);
@@ -122,17 +122,15 @@
             margin: 0 0 0.75rem;
         }
 
-        /* Smooth pure-fade SPA & page transitions (GPU-composited, zero jank) */
+        /* Pure GPU-composited opacity fade for SPA & page transitions (120fps) */
         #app-content-wrapper {
-            transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.2s ease-out;
             opacity: 1;
-            transform: translateY(0);
-            will-change: opacity, transform;
+            will-change: opacity;
             position: relative;
         }
         #app-content-wrapper.fade-out {
             opacity: 0;
-            transform: translateY(5px);
             pointer-events: none;
         }
         .app-view {
@@ -349,7 +347,7 @@
 
                 <!-- Navigation Desktop (pilulier) -->
                 <div class="hidden lg:flex items-center gap-1 relative nav-pill-container my-auto overflow-x-auto max-w-full">
-                    <div class="nav-indicator-pill" style="position: absolute; z-index: 0; border-radius: 9999px; transition: left 0.26s cubic-bezier(0.22, 1, 0.36, 1), top 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1), height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; background: rgba(255, 255, 255, 0.25); border: 1.5px solid rgba(255,255,255,0.4); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); backdrop-filter: blur(16px) saturate(200%); -webkit-backdrop-filter: blur(16px) saturate(200%); pointer-events: none; opacity: 0;"></div>
+                    <div class="nav-indicator-pill" style="position: absolute; top: 0; left: 0; z-index: 0; border-radius: 9999px; transition: transform 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94), width 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.18s ease; background: rgba(255, 255, 255, 0.22); border: 1.5px solid rgba(255,255,255,0.38); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); pointer-events: none; opacity: 0; will-change: transform, width;"></div>
                     <a href="{{ url_for('dashboard') }}"
                        class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
                               {% if request.endpoint == 'dashboard' %}bg-primary text-white font-bold{% else %}text-white hover:bg-white/20{% endif %}">
@@ -487,7 +485,7 @@
     </div>
     {% endif %}
 
-    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}-fade2"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ app_version }}-fade3"></script>
     <script>
         function emailVariable(name) {
             return String.fromCharCode(123, 123) + name + String.fromCharCode(125, 125);
@@ -819,8 +817,7 @@
                     activeLink.style.color = '#ffffff';
                     
                     pill.style.opacity = '1';
-                    pill.style.left = `${activeLink.offsetLeft}px`;
-                    pill.style.top = `${activeLink.offsetTop}px`;
+                    pill.style.transform = `translate3d(${activeLink.offsetLeft}px, ${activeLink.offsetTop}px, 0)`;
                     pill.style.width = `${activeLink.offsetWidth}px`;
                     pill.style.height = `${activeLink.offsetHeight}px`;
                 } else {
@@ -828,15 +825,14 @@
                 }
             }
 
-            // Slide pill immediately on click
+            // Slide pill immediately on click (GPU transform)
             function updateNavPill(activeLink) {
                 const container = document.querySelector('.nav-pill-container');
                 const pill = document.querySelector('.nav-indicator-pill');
                 if (!container || !pill || !activeLink) return;
                 
                 pill.style.opacity = '1';
-                pill.style.left = `${activeLink.offsetLeft}px`;
-                pill.style.top = `${activeLink.offsetTop}px`;
+                pill.style.transform = `translate3d(${activeLink.offsetLeft}px, ${activeLink.offsetTop}px, 0)`;
                 pill.style.width = `${activeLink.offsetWidth}px`;
                 pill.style.height = `${activeLink.offsetHeight}px`;
             }
@@ -872,9 +868,15 @@
             }
 
             function revealWrapperSmoothly(wrapper) {
-                void wrapper.offsetWidth;
-                wrapper.classList.remove('fade-out');
-                isTransitioning = false;
+                let done = false;
+                const show = () => {
+                    if (done) return;
+                    done = true;
+                    wrapper.classList.remove('fade-out');
+                    isTransitioning = false;
+                };
+                requestAnimationFrame(() => requestAnimationFrame(show));
+                setTimeout(show, 50);
             }
 
             // AJAX loader
