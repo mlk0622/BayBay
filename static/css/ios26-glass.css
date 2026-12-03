@@ -788,23 +788,27 @@ html[data-theme="light"] .text-neutral-400 {
 }
 
 /* Small logos/icons on light or pastel surfaces MUST be crisp black (#111827) */
-.bg-white\/50 > i, .bg-white\/50 > svg,
-.bg-white\/80 > i, .bg-white\/80 > svg,
-.bg-white\/85 > i, .bg-white\/85 > svg,
-.bg-white\/90 > i, .bg-white\/90 > svg,
-.bg-blue-50 > i, .bg-blue-100 > i, .bg-blue-200 > i,
-.bg-green-50 > i, .bg-green-100 > i, .bg-green-200 > i,
-.bg-emerald-50 > i, .bg-emerald-100 > i, .bg-emerald-200 > i,
-.bg-purple-50 > i, .bg-purple-100 > i, .bg-purple-200 > i,
-.bg-indigo-50 > i, .bg-indigo-100 > i, .bg-indigo-200 > i,
-.bg-red-50 > i, .bg-red-100 > i, .bg-red-200 > i,
-.bg-orange-50 > i, .bg-orange-100 > i, .bg-orange-200 > i,
-.bg-amber-50 > i, .bg-amber-100 > i, .bg-amber-200 > i,
-.bg-yellow-50 > i, .bg-yellow-100 > i, .bg-yellow-200 > i,
-.badge-light-keep > i,
-.icon-on-light,
-.icon-on-light > i,
-.icon-on-light > svg {
+html .bg-white\/50 > i, html .bg-white\/50 > svg,
+html .bg-white\/80 > i, html .bg-white\/80 > svg,
+html .bg-white\/85 > i, html .bg-white\/85 > svg,
+html .bg-white\/90 > i, html .bg-white\/90 > svg,
+html[data-theme="light"] .bg-white\/85 > i.text-slate-900,
+html[data-theme="light"] .icon-on-light > i,
+html[data-theme="light"] .icon-on-light > i.text-slate-900,
+html[data-theme="dark"] .icon-on-light > i,
+html .bg-blue-50 > i, html .bg-blue-100 > i, html .bg-blue-200 > i,
+html .bg-green-50 > i, html .bg-green-100 > i, html .bg-green-200 > i,
+html .bg-emerald-50 > i, html .bg-emerald-100 > i, html .bg-emerald-200 > i,
+html .bg-purple-50 > i, html .bg-purple-100 > i, html .bg-purple-200 > i,
+html .bg-indigo-50 > i, html .bg-indigo-100 > i, html .bg-indigo-200 > i,
+html .bg-red-50 > i, html .bg-red-100 > i, html .bg-red-200 > i,
+html .bg-orange-50 > i, html .bg-orange-100 > i, html .bg-orange-200 > i,
+html .bg-amber-50 > i, html .bg-amber-100 > i, html .bg-amber-200 > i,
+html .bg-yellow-50 > i, html .bg-yellow-100 > i, html .bg-yellow-200 > i,
+html .badge-light-keep > i,
+html .icon-on-light,
+html .icon-on-light > i,
+html .icon-on-light > svg {
     color: #111827 !important;
     stroke: #111827;
 }
