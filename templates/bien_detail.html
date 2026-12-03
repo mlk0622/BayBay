@@ -6,12 +6,12 @@
 <div class="space-y-8">
     <div class="flex items-center gap-4">
         {% if bien.sci %}
-        <a href="{{ url_for('vue_sci', sci_id=bien.sci.id) }}" class="w-10 h-10 rounded-xl bg-white/50 flex items-center justify-center hover:bg-white/80 transition-all">
-            <i class="fas fa-arrow-left text-white/80"></i>
+        <a href="{{ url_for('vue_sci', sci_id=bien.sci.id) }}" class="w-10 h-10 rounded-xl bg-white/85 flex items-center justify-center hover:bg-white transition-all icon-on-light shadow-sm" title="Retour à la SCI">
+            <i class="fas fa-arrow-left text-slate-900"></i>
         </a>
         {% else %}
-        <a href="{{ url_for('liste_biens') }}" class="w-10 h-10 rounded-xl bg-white/50 flex items-center justify-center hover:bg-white/80 transition-all">
-            <i class="fas fa-arrow-left text-white/80"></i>
+        <a href="{{ url_for('liste_biens') }}" class="w-10 h-10 rounded-xl bg-white/85 flex items-center justify-center hover:bg-white transition-all icon-on-light shadow-sm" title="Retour aux Biens">
+            <i class="fas fa-arrow-left text-slate-900"></i>
         </a>
         {% endif %}
         <div class="flex-1">

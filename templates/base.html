@@ -9,8 +9,8 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ios26-glass.css') }}?v={{ app_version }}-ui1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-ui1">
     <style>
         .rich-editor-shell {
             border: 1px solid var(--editor-border);
@@ -334,8 +334,8 @@
                     </a>
                 </div>
 
-                <!-- Navigation Desktop & Mobile (Always visible pilulier) -->
-                <div class="flex items-center gap-1 relative nav-pill-container my-auto overflow-x-auto max-w-full">
+                <!-- Navigation Desktop (pilulier) -->
+                <div class="hidden lg:flex items-center gap-1 relative nav-pill-container my-auto overflow-x-auto max-w-full">
                     <div class="nav-indicator-pill" style="position: absolute; z-index: 0; border-radius: 9999px; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease; background: rgba(255, 255, 255, 0.25); border: 1.5px solid rgba(255,255,255,0.4); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); backdrop-filter: blur(16px) saturate(200%); -webkit-backdrop-filter: blur(16px) saturate(200%); pointer-events: none; opacity: 0;"></div>
                     <a href="{{ url_for('dashboard') }}"
                        class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors text-white
@@ -380,23 +380,25 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ url_for('logout') }}" class="px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
-                        <i class="fas fa-sign-out-alt mr-1"></i>Se deconnecter
+                    <a href="{{ url_for('logout') }}" class="nav-logout-btn px-3 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/15 transition-colors">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Se déconnecter
                     </a>
                 </div>
             </div>
         </div>
 
         <!-- Navigation Mobile -->
-        <div class="lg:hidden border-t border-slate-200 overflow-x-auto bg-white">
+        <div class="lg:hidden border-t border-white/15 overflow-x-auto bg-slate-900/90 backdrop-blur-xl">
             <div class="flex px-4 py-2 gap-2">
-                <a href="{{ url_for('dashboard') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'dashboard' %}bg-primary text-white{% else %}text-slate-600 bg-slate-100{% endif %}">Dashboard</a>
-                <a href="{{ url_for('liste_biens') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'liste_biens' %}bg-primary text-white{% else %}text-slate-600 bg-slate-100{% endif %}">Biens</a>
-                <a href="{{ url_for('liste_locataires') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'liste_locataires' %}bg-primary text-white{% else %}text-slate-600 bg-slate-100{% endif %}">Locataires</a>
-                <a href="{{ url_for('appels_loyer') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'appels_loyer' %}bg-primary text-white{% else %}text-slate-600 bg-slate-100{% endif %}">Appels</a>
-                <a href="{{ url_for('quittances') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'quittances' %}bg-primary text-white{% else %}text-slate-600 bg-slate-100{% endif %}">Quittances</a>
-                <a href="{{ url_for('parametres') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'parametres' %}bg-primary text-white{% else %}text-slate-600 bg-slate-100{% endif %}"><i class="fas fa-cog"></i></a>
-                <a href="{{ url_for('logout') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 bg-red-50">Deconnexion</a>
+                <a href="{{ url_for('dashboard') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'dashboard' %}bg-primary text-white{% else %}text-white/80 bg-white/10{% endif %}">Dashboard</a>
+                <a href="{{ url_for('liste_biens') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'liste_biens' %}bg-primary text-white{% else %}text-white/80 bg-white/10{% endif %}">Biens</a>
+                <a href="{{ url_for('liste_locataires') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'liste_locataires' %}bg-primary text-white{% else %}text-white/80 bg-white/10{% endif %}">Locataires</a>
+                <a href="{{ url_for('appels_loyer') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'appels_loyer' %}bg-primary text-white{% else %}text-white/80 bg-white/10{% endif %}">Appels</a>
+                <a href="{{ url_for('quittances') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'quittances' %}bg-primary text-white{% else %}text-white/80 bg-white/10{% endif %}">Quittances</a>
+                <a href="{{ url_for('resume_loyers') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'resume_loyers' %}bg-primary text-white{% else %}text-white/80 bg-white/10{% endif %}">Résumé</a>
+                <a href="{{ url_for('comptes_locatifs') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'comptes_locatifs' %}bg-primary text-white{% else %}text-white/80 bg-white/10{% endif %}">Comptes</a>
+                <a href="{{ url_for('parametres') }}" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium {% if request.endpoint == 'parametres' %}bg-primary text-white{% else %}text-white/80 bg-white/10{% endif %}"><i class="fas fa-cog"></i></a>
+                <a href="{{ url_for('logout') }}" class="nav-logout-btn flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400 bg-red-500/15">Déconnexion</a>
             </div>
         </div>
     </nav>
@@ -836,7 +838,7 @@
                     if (currentPath === path) {
                         a.className = "flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-white";
                     } else if (!a.href.includes('logout')) {
-                        a.className = "flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100";
+                        a.className = "flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-white/80 bg-white/10";
                     }
                 });
             }

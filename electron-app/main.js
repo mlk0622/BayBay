@@ -38,7 +38,7 @@ try {
 }
 
 // Charger theme_config.json pour mémoriser le thème de l'application
-let appTheme = 'light';
+let appTheme = 'dark';
 const themeConfigPath = path.join(app.getPath('userData'), 'theme_config.json');
 try {
     if (fs.existsSync(themeConfigPath)) {
@@ -197,7 +197,7 @@ function createMainWindow() {
         show: false,
         frame: true,
         icon: windowIcon,
-        backgroundColor: appTheme === 'light' ? '#F2EFF6' : '#0b131a',
+        backgroundColor: '#0f172a',
         autoHideMenuBar: true,
         webPreferences: {
             nodeIntegration: false,

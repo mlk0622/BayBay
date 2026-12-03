@@ -3,30 +3,6 @@
 {% block title %}{{ locataire.nom }} {{ locataire.prenom }} - BayBay{% endblock %}
 
 {% block content %}
-<style>
-    html[data-theme="dark"] .locataire-dark .bg-white {
-        background: rgba(18, 24, 38, 0.72) !important;
-        border-color: rgba(255, 255, 255, 0.16) !important;
-        backdrop-filter: blur(14px);
-    }
-    html[data-theme="dark"] .locataire-dark .bg-slate-50 { background: rgba(255, 255, 255, 0.06) !important; }
-    html[data-theme="dark"] .locataire-dark .text-slate-900 { color: #f4f7ff !important; }
-    html[data-theme="dark"] .locataire-dark .text-slate-700,
-    html[data-theme="dark"] .locataire-dark .text-slate-600,
-    html[data-theme="dark"] .locataire-dark .text-slate-500,
-    html[data-theme="dark"] .locataire-dark .text-slate-400 { color: rgba(221, 231, 255, 0.82) !important; }
-
-    /* Icônes des sections - TOUJOURS NOIRES */
-    .fa-shield-alt { color: #111827 !important; }
-    .fa-file-signature { color: #111827 !important; }
-    .fa-clipboard-list { color: #111827 !important; }
-
-    /* Boutons Annuler - texte noir */
-    button.bg-white,
-    button[class*="bg-white"] {
-        color: #111827 !important;
-    }
-</style>
 <div class="locataire-dark">
 <!-- Header -->
 <div class="mb-8">
@@ -234,7 +210,7 @@
     </div>
 
     <!-- Garants -->
-    <div class="bg-white rounded-xl border border-slate-200 p-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-6 md:col-span-2">
         <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2">
                 <h3 class="font-semibold text-slate-900">
@@ -294,7 +270,7 @@
             <h3 class="font-semibold text-slate-900">
                 <i class="fas fa-clipboard-list text-purple-600 mr-2"></i>États des lieux
             </h3>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">{{ etats_lieux|length }}</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-white border border-white/20">{{ etats_lieux|length }}</span>
         </div>
         <div class="flex gap-2">
             <button onclick="openUploadEtatModal()" class="ios-button-purple text-xs font-bold px-3 py-1.5">
@@ -366,7 +342,7 @@
                             </a>
                             {% else %}
                             <button onclick="openAttachPdfModal({{ etat.id }})"
-                                    class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200" title="Rattacher un PDF">
+                                    class="w-8 h-8 rounded-lg bg-slate-100 badge-light-keep text-slate-900 flex items-center justify-center hover:bg-slate-200" title="Rattacher un PDF">
                                 <i class="fas fa-paperclip text-sm"></i>
                             </button>
                             {% endif %}

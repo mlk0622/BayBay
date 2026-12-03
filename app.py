@@ -123,6 +123,8 @@ db.init_app(app)
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
+login_manager.login_message = 'Veuillez vous connecter pour accéder à cette page.'
+login_manager.login_message_category = 'warning'
 
 
 @login_manager.user_loader
@@ -392,9 +394,9 @@ app.jinja_env.filters['date_fr'] = format_date
 app.jinja_env.filters['datetime_fr'] = format_datetime
 
 MOIS_FR = {
-    1: 'Janvier', 2: 'Fevrier', 3: 'Mars', 4: 'Avril',
-    5: 'Mai', 6: 'Juin', 7: 'Juillet', 8: 'Aout',
-    9: 'Septembre', 10: 'Octobre', 11: 'Novembre', 12: 'Decembre'
+    1: 'Janvier', 2: 'Février', 3: 'Mars', 4: 'Avril',
+    5: 'Mai', 6: 'Juin', 7: 'Juillet', 8: 'Août',
+    9: 'Septembre', 10: 'Octobre', 11: 'Novembre', 12: 'Décembre'
 }
 app.jinja_env.globals['MOIS_FR'] = MOIS_FR
 

@@ -5,8 +5,8 @@
 {% block content %}
 <div class="space-y-8">
     <div class="flex items-center gap-4">
-        <a href="{{ url_for('comptes_locatifs') }}" class="w-10 h-10 rounded-xl bg-white/50 flex items-center justify-center hover:bg-white/80 transition-all">
-            <i class="fas fa-arrow-left text-white/80"></i>
+        <a href="{{ url_for('comptes_locatifs') }}" class="w-10 h-10 rounded-xl bg-white/85 flex items-center justify-center hover:bg-white transition-all icon-on-light shadow-sm" title="Retour aux Comptes">
+            <i class="fas fa-arrow-left text-slate-900"></i>
         </a>
         <div class="flex-1">
             <h1 class="text-3xl font-bold text-white drop-shadow-lg">{{ locataire.nom_complet }}</h1>
@@ -158,7 +158,7 @@
                         <th>Solde cumulé</th>
                         <th>Date paiement</th>
                         <th>Statut</th>
-                        <th>Actions</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -193,8 +193,8 @@
                             <span class="px-3 py-1 rounded-lg text-sm font-medium bg-red-400/20 text-red-400">Impayé</span>
                             {% endif %}
                         </td>
-                        <td>
-                            <div class="flex items-center gap-2">
+                        <td class="text-right">
+                            <div class="flex items-center justify-end gap-2">
                                 {% if h.statut != 'Payé' %}
                                 <button onclick="openAddPaymentModal({{ h.mois }}, {{ h.annee }}, {{ h.reste }}, {{ h.paye }})"
                                         class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-medium bg-green-400/20 text-green-400 hover:bg-green-400/30 transition-all"
