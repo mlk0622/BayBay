@@ -27,7 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-cc2">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cookie-consent.css') }}?v={{ app_version }}-cc3">
   <script>document.getElementsByTagName("html")[0].className += " js";</script>
   
   <style>
@@ -182,7 +182,7 @@
             <ul class="list-v2 text-sm color-contrast-medium" style="color: #475569 !important;">
               <li><strong style="color: #0f172a !important;">Création de compte sécurisée :</strong> L'inscription requiert une adresse e-mail valide vérifiée par code de sécurité et l'acceptation expresse des présentes CGU.</li>
               <li><strong style="color: #0f172a !important;">Exactitude des quittances ALUR :</strong> Le bailleur utilisateur demeure seul responsable de l'exactitude des montants (loyer nu, provisions pour charges) déclarés dans les quittances générées.</li>
-              <li><strong style="color: #0f172a !important;">Support &amp; Contact :</strong> <a href="mailto:contact@mb-site.com" class="color-primary">contact@mb-site.com</a> - Tél : <a href="tel:+33652152486" class="color-primary">+33 6 52 15 24 86</a>.</li>
+              <li><strong style="color: #0f172a !important;">Support &amp; Contact :</strong> <a href="mailto:contact@mb-site.com" class="color-primary">contact@mb-site.com</a>.</li>
             </ul>
           </div>
         </div>
@@ -320,10 +320,6 @@
           <svg class="icon margin-right-xxs" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5h-13a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1z"/><polyline points="15.5 4.5 8 9.5 0.5 4.5"/></g></svg>
           contact@mb-site.com
         </a>
-        <a class="btn btn--subtle" href="tel:+33652152486">
-          <svg class="icon margin-right-xxs" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 10.2c-.4-.3-.9-.3-1.3 0l-.9.7c-.2.2-.5.2-.8.1-1-.5-1.9-1.4-2.4-2.4-.1-.3-.1-.6.1-.8l.7-.9c.3-.4.3-.9 0-1.3L5.6 3.7c-.3-.4-.9-.5-1.3-.2l-1.2.9c-.6.4-.9 1.2-.8 2 .4 3.2 2.9 5.7 6.1 6.1.8.1 1.6-.2 2-.8l.9-1.2c.3-.4.2-1-.2-1.3l-1.5-1z" fill="currentColor"/></svg>
-          +33 6 52 15 24 86
-        </a>
         <button type="button" onclick="window.BayBayCookieConsent.open()" class="btn btn--subtle">
           Préférences Cookies
         </button>
@@ -380,7 +376,6 @@
                   <li><a href="{{ url_for('register') }}" class="main-footer__link" style="color: #cbd5e1;">Créer un Compte</a></li>
                 {% endif %}
                 <li><a href="mailto:contact@mb-site.com" class="main-footer__link" style="color: #cbd5e1;">contact@mb-site.com</a></li>
-                <li><a href="tel:+33652152486" class="main-footer__link" style="color: #cbd5e1;">+33 6 52 15 24 86</a></li>
               </ul>
             </li>
           </ul>
@@ -409,6 +404,6 @@
   </footer>
 
   <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/cookie-consent.js') }}?v={{ app_version }}-cc2"></script>
+  <script src="{{ url_for('static', filename='js/cookie-consent.js') }}?v={{ app_version }}-cc3"></script>
 </body>
 </html>
